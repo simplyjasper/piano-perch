@@ -5,7 +5,7 @@
 ![Three little birds perched on music notes above piano keys](img/share.png)
 
 - **Falling notes:** 29 songs and warm-ups drop towards the keys, from three-note tunes to carols. The song can wait for each note, keep a steady beat, or play itself first
-- **Read music:** 8 levels and 11 tunes in treble and bass clef, with crotchets, minims and semibreves
+- **Read music:** 8 levels and 26 songs in treble and bass clef, from crotchets, minims and semibreves up to quavers, dotted notes, sharps and flats
 - **Your piano or the screen's:** play a real piano, heard through the microphone, with the screen keys hidden. Or use the keys on the screen, or both
 - **Hands ready:** before each song it shows which finger goes on which key, and the child tries each one. Finger numbers stay on the notes
 - **Life-size keys** that can be matched to your own piano

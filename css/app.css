@@ -82,10 +82,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .lvl{width:44px;height:14px;border-radius:7px;background:#fff4;overflow:hidden}.lvl i{display:block;height:100%;background:#8ff0e4;transform-origin:0 50%;transform:scaleX(0)}
 .len{font:600 21px/1 Fredoka,sans-serif;min-width:9em;white-space:nowrap}
 .learn{display:flex;justify-content:center;gap:10px;margin:0 0 14px}.learn div{flex:1 1 0;max-width:140px;background:var(--soft);border-radius:18px;padding:8px 4px;font-weight:800;line-height:1.2}.learn svg{display:block;margin:0 auto;height:58px}.learn small{display:block;font-size:15px;font-weight:600}
+.learn.many{gap:6px}.learn.many div{font-size:13px;padding:6px 2px;border-radius:14px}.learn.many small{font-size:13px}.learn.many svg{height:42px}
 .big svg{width:84px;height:84px}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acts button{flex:1 1 120px;min-height:56px;font-size:18px;border-radius:999px}
 details{margin-top:10px;font-size:15px;text-align:left}summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}.plaque details p{font-size:15px;margin:4px 0}
 @media(max-width:700px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.app.playing{grid-template-rows:minmax(0,1fr)}aside{border:0;flex-direction:row;align-items:center}aside header,.list h2{display:none}
-.list{display:flex;overflow:auto hidden;padding:6px 8px}.list button{flex:none;width:190px;min-height:58px;font-size:16px}.foot{border:0;padding:0 8px 0 0}.foot button{width:92px;font-size:14px;padding:0 6px;line-height:1.1}.ear span{display:none}.hud button{padding:0 14px}.len{font-size:16px;min-width:8em}}
+.list{display:flex;overflow:auto hidden;padding:6px 8px}.list button{flex:none;width:190px;min-height:58px;font-size:16px}.foot{border:0;padding:0 8px 0 0}.foot button{width:92px;font-size:14px;padding:0 6px;line-height:1.1}.ear span{display:none}.hud{gap:8px;padding:10px}.hud button{padding:0 14px;font-size:16px;flex:none;white-space:nowrap}.track{min-width:20px}.len{font-size:16px;min-width:0}}
 @media(max-height:640px){.plaque{padding:12px 18px}.play{min-height:54px}}
 
 /* hands ready: which finger goes where, before a song */

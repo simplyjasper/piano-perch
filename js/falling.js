@@ -55,6 +55,8 @@ function parse(txt) {
 }
 
 
+SONGS.push(...BUILT); parseSong = parse;
+
 /* ---------- saved choices ---------- */
 let mine = disk.get('mine', []).filter(s => { try { parse(s.txt); return true } catch { return false } });
 let best = store.get('best', {});
@@ -69,7 +71,7 @@ const G = { state: 'idle', mode: 'watch', T: 0, i: 0, wrong: 0, errs: [], word: 
 function load(fresh) {
   const s = cur(); if (s.id === 'drill' && (fresh || !s.txt)) s.txt = drill();
   const p = parse(s.txt), spb = 60 / (s.bpm * opt.speed);
-  flats = /[A-G][b♭]\d/.test(s.txt); S.spb = spb; S.bar = s.bar; S.pick = s.pick || 0; S.len = p.beats * spb;
+  flats = S.flats = /[A-G][b♭]\d/.test(s.txt); S.spb = spb; S.bar = s.bar; S.pick = s.pick || 0; S.len = p.beats * spb;
   S.notes = p.notes.map(n => ({ m: n.m, b: n.b, t: n.b * spb, d: n.d * spb, r: 0 })); if (!s.free) giveFingers(S.notes, s.hands); S.used = new Set(p.notes.map(n => n.m));
   S.lo = Math.min(...S.used); S.hi = Math.max(...S.used); layout(); range();
 }
@@ -165,6 +167,7 @@ function draw(now) {
 }
 let last = 0;
 function frame(now) { // called by the page while this half is open
+  flats = S.flats;
   const dt = Math.min(.25, (now - last) / 1000 || 0); last = now;
   if (G.state === 'run') {
     G.T += dt; const b = Math.floor(G.T / S.spb + 1e-6); if (b !== G.beat) { G.beat = b; if (b < 0) tick(((-b) % S.bar) === 0) }
@@ -208,5 +211,5 @@ $('edSave').onclick = () => {
 $('edDel').onclick = () => { const b = $('edDel'), t = 'Tap again to delete'; if (b.textContent !== t) { b.textContent = t; setTimeout(() => b.textContent = 'Delete song', 3000); return } b.textContent = 'Delete song'; mine = mine.filter(s => s !== editing); disk.set('mine', mine); opt.song = 'three'; $('ed').close(); home() };
 const stageRO = new ResizeObserver(size); stageRO.observe($('stage')); home();
 playable(cv, (x, y) => S.K && keyAt(S.K, H, x, y), m => strike(m, G.T, 'touch'));
-APPS.songs = { root: $('app'), note: heardNote, pause, frame, range, leave() { if (G.state !== 'idle') home() }, enter() { pickUi(); size() }, refresh() { layout(); list() }, reload() { $('micNote').hidden = true; Object.assign(opt, START, store.get('opt', {})); best = store.get('best', {}); home() }, score() { const b = all().filter(s => best[s.id]); return { done: b.length, of: all().length, stars: b.reduce((a, s) => a + starsFor(best[s.id].acc), 0) } } };
+APPS.songs = { root: $('app'), note: heardNote, pause, frame, range, leave() { if (G.state !== 'idle') home() }, enter() { flats = S.flats; pickUi(); size() }, refresh() { layout(); list() }, reload() { $('micNote').hidden = true; Object.assign(opt, START, store.get('opt', {})); best = store.get('best', {}); home() }, score() { const b = all().filter(s => best[s.id]); return { done: b.length, of: all().length, stars: b.reduce((a, s) => a + starsFor(best[s.id].acc), 0) } } };
 }

@@ -186,4 +186,5 @@ function saveMe() { me.tuning = mic.tuning; const pick = o => Object.fromEntries
   }
 }
 loadMe();
+const SONGS = []; let parseSong = null;      // the song list and its reader live in falling.js; Read music uses the same songs
 const APPS = {}; let tab = '';   // APPS.songs and APPS.reading offer note, pause, leave, enter, range, refresh, reload, score
