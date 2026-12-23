@@ -56,9 +56,9 @@ function compose() {
 }
 
 /* ---------- playing ---------- */
-const G = { state: 'idle', i: 0, page: 0, slide: 0, since: 0, hint: false, flash: {}, sparks: [], word: null, happy: 0 }, BEAT = 800; // ms per counted beat
+const G = { state: 'idle', i: 0, page: 0, view: 0, turn: 0, since: 0, hint: false, flash: {}, sparks: [], word: null, happy: 0 }, BEAT = 800; // ms per counted beat
 function range() { if (mic.ear) { const o = $('set').open; mic.ear.lo = o ? 40 : Math.max(38, X.lo - 9); mic.ear.hi = o ? 96 : X.hi + 10 } }
-function reset() { compose(); Object.assign(G, { i: 0, page: 0, slide: 0, since: performance.now(), hint: false, word: null, sparks: [], end: 0 }) }
+function reset() { compose(); Object.assign(G, { i: 0, page: 0, view: 0, turn: 0, since: performance.now(), hint: false, word: null, sparks: [], end: 0 }) }
 async function begin(tap) {
   $('micNote').hidden = true; audio(); G.byMic = !tap;
   if (!tap && !mic.on) { $('play').disabled = true; $('play').textContent = 'Turning on ears…'; try { await startMic() } catch (e) { $('micWhy').textContent = micFail(e); $('micNote').hidden = false; return } finally { $('play').disabled = false; $('play').textContent = 'Play' } }
@@ -77,7 +77,7 @@ function strike(m, from, n) {
   if (me.anyOct ? m % 12 === q.m % 12 : m === q.m) {
     counted(m, from, when); if (from === 'mic') learn(n, .08); q.r = 1; q.hit = now; G.flash[m].ok = true; G.happy = now; G.since = now; G.hint = false; G.i++;
     G.word = { w: (me.fingers && moveCue(X.notes, G.i)) || ['Yes!', 'Great!', 'Lovely!', 'Wow!'][G.i % 4], t: now }; if (!calm) for (let k = 0; k < 10; k++) G.sparks.push({ n: q, t: now, a: k * .628, v: 40 + Math.random() * 40 });
-    if (G.i === X.notes.length) G.end = now + q.d * BEAT + 300;
+    if (G.i === X.notes.length) G.end = now + Math.min(q.d * BEAT, 1200) + 300;
   } else if (from === 'touch' || n.sure) { q.wrong++; G.flash[m].ok = false; G.word = { w: q.m > m ? 'Higher ▶' : '◀ Lower', bad: true, t: now } }
 }
 const heardNote = n => strike(n.midi, 'mic', n);
@@ -102,7 +102,7 @@ function layout() { // sizes in staff spaces (s), then centred on the sheet
 }
 const LOW = { treble: C4 + 2, bass: C4 - 10 };                                            // bottom lines: E4 and G2
 const yOf = n => M.base[n.clef] - (step(n.m) - LOW[n.clef]) * M.s / 2;
-const xOf = n => M.first + (n.bar % 2) * M.bw + M.s * 1.3 + n.at / 4 * (M.bw - M.s * 1.6);
+const xOf = n => M.first + (n.bar - G.view) * M.bw + M.s * 1.3 + n.at / 4 * (M.bw - M.s * 1.6);
 function glyph(k, x, y, c) { g.save(); g.translate(x, y); g.scale(M.s / 250, -M.s / 250); g.fillStyle = c; g.fill(P[k]); g.restore() }
 function note(n, now, on) {
   const s = M.s, x = xOf(n), y = yOf(n), c = n.r ? '#13867d' : on ? '#a01735' : INK, d = step(n.m) - LOW[n.clef], w = n.d === 4 ? 1.69 : 1.18;
@@ -115,26 +115,30 @@ function note(n, now, on) {
   const abc = X.abc || (on && G.hint) || n.r, low = by + r + clamp(s * .95, 14, 24), fr = clamp(s * .62, 9, 15); if (me.fingers && n.f) fingerBadge(g, cx + (abc ? fr * 1.15 : 0), low, fr, n.f, n.side);
   if (abc) { g.font = '800 ' + clamp(s * 1.25, 18, 30) + 'px Nunito,system-ui,sans-serif'; g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(letter(n.m), cx - (me.fingers ? fr * 1.15 : 0), low) }
 }
-function sheet(page, now, q) {
-  const s = M.s, two = X.clefs.length > 1, tb = M.base[X.clefs[0]] - 4 * s, bb = M.base[X.clefs.at(-1)];
-  if (q && G.state === 'run' && q.bar >> 1 === page) { const x = xOf(q); g.fillStyle = '#ffe08a'; g.beginPath(); const a = [x - s * .9, M.base[q.clef] - 6.3 * s, s * 3.1, s * 11.8]; if (g.roundRect) g.roundRect(...a, 12); else g.rect(...a); g.fill() }
-  for (const c of X.clefs) {
-    const b = M.base[c]; g.fillStyle = '#6b4a45'; for (let i = 0; i < 5; i++) g.fillRect(M.x0, b - i * s - 1, M.x1 - M.x0, Math.max(1.5, s * .1));
-    glyph(c, M.x0 + .7 * s, b - (c === 'treble' ? 1 : 3) * s, INK); if (!page) { glyph('four', M.x0 + 4.6 * s, b - 3 * s, INK); glyph('four', M.x0 + 4.6 * s, b - s, INK) }
-    for (let i = 0; i < 2; i++) if (page * 2 + i < X.bars && !X.notes.some(n => n.bar === page * 2 + i && n.clef === c)) glyph('rest', M.first + (i + .5) * M.bw - .5 * s, b - 3 * s, '#b59a8a');
+// Two bars show at a time: the one being played and the one after it, so she can always read ahead.
+// G.view is the bar at the left edge; it glides, so it can be a fraction.
+function sheet(now, q) {
+  const s = M.s, tb = M.base[X.clefs[0]] - 4 * s, bb = M.base[X.clefs.at(-1)], from = Math.floor(G.view), xBar = b => M.first + (b - G.view) * M.bw;
+  for (const c of X.clefs) { const b = M.base[c]; g.fillStyle = '#6b4a45'; for (let i = 0; i < 5; i++) g.fillRect(M.x0, b - i * s - 1, M.x1 - M.x0, Math.max(1.5, s * .1)); glyph(c, M.x0 + .7 * s, b - (c === 'treble' ? 1 : 3) * s, INK); glyph('four', M.x0 + 4.6 * s, b - 3 * s, INK); glyph('four', M.x0 + 4.6 * s, b - s, INK) }
+  g.fillStyle = INK; g.fillRect(M.x0 - 1, tb, 3, bb - tb);
+  g.save(); g.beginPath(); g.rect(M.first - s * .2, 0, M.x1 - M.first + s * .2 + 2, H); g.clip();
+  if (q && G.state === 'run') { const x = xOf(q); g.fillStyle = '#ffe08a'; g.beginPath(); const a = [x - s * .9, M.base[q.clef] - 6.3 * s, s * 3.1, s * 11.8]; if (g.roundRect) g.roundRect(...a, 12); else g.rect(...a); g.fill();
+    g.fillStyle = '#6b4a45'; for (let i = 0; i < 5; i++) g.fillRect(a[0], M.base[q.clef] - i * s - 1, a[2], Math.max(1.5, s * .1)) }
+  for (let b = from; b <= from + 2 && b < X.bars; b++) {
+    for (const c of X.clefs) if (!X.notes.some(n => n.bar === b && n.clef === c)) glyph('rest', xBar(b + .5) - .5 * s, M.base[c] - 3 * s, '#b59a8a');
+    const x = xBar(b + 1); g.fillStyle = INK; if (b === X.bars - 1) { g.fillRect(x - s * .45, tb, s * .45, bb - tb); g.fillRect(x - s * .85, tb, 2, bb - tb) } else g.fillRect(x - 1, tb, 2, bb - tb);
   }
-  g.fillStyle = INK; g.fillRect(M.x0 - 1, tb, 3, bb - tb); g.fillRect(M.first + M.bw - 1, tb, 2, bb - tb); const last = (page + 1) * 2 >= X.bars; if (last) { g.fillRect(M.x1 - s * .45, tb, s * .45, bb - tb); g.fillRect(M.x1 - s * .85, tb, 2, bb - tb) } else g.fillRect(M.x1 - 2, tb, 2, bb - tb);
-  for (const n of X.notes) if (n.bar >> 1 === page) note(n, now, n === q);
+  for (const n of X.notes) if (n.bar >= from && n.bar <= from + 2) note(n, now, n === q);
+  g.restore();
 }
 const F = px => g.font = '600 ' + px + 'px Fredoka,Nunito,sans-serif';
 function draw(now) {
   g.fillStyle = '#13756d'; g.fillRect(0, 0, W, H); if (!X.K) return; const q = X.notes[G.i], s = M.s;
   g.save(); g.beginPath(); if (g.roundRect) g.roundRect(12, M.top, W - 24, M.h, 18); else g.rect(12, M.top, W - 24, M.h); g.fillStyle = '#fffaf0'; g.fill(); g.clip();
-  if (G.slide > 0) { const e = G.slide * G.slide; g.save(); g.translate(-W * (1 - e), 0); sheet(G.page - 1, now); g.restore(); g.translate(W * e, 0) }
-  sheet(G.page, now, q);
-  G.sparks = G.sparks.filter(p => now - p.t < 450 && p.n.bar >> 1 === G.page); g.strokeStyle = '#f2a81d'; g.lineWidth = 5; g.lineCap = 'round';
+  sheet(now, q);
+  G.sparks = G.sparks.filter(p => now - p.t < 450); g.strokeStyle = '#f2a81d'; g.lineWidth = 5; g.lineCap = 'round';
   for (const p of G.sparks) { const z = (now - p.t) / 450, r = s * 1.2 + p.v * z, x = p.n.cx, y = yOf(p.n); g.globalAlpha = 1 - z; g.beginPath(); g.moveTo(x + Math.cos(p.a) * r, y + Math.sin(p.a) * r); g.lineTo(x + Math.cos(p.a) * (r + 12 * (1 - z)), y + Math.sin(p.a) * (r + 12 * (1 - z))); g.stroke() } g.globalAlpha = 1;
-  if (q && q.bar >> 1 === G.page && G.state !== 'idle' && q.cx) {
+  if (q && G.state !== 'idle' && q.cx) {
     const up = q.d < 4 && step(q.m) - LOW[q.clef] < 4, topY = Math.min(M.base[q.clef] - 4 * s, yOf(q) - (up ? 3.5 : .6) * s) - s * .3; drawBird(g, q.cx, topY, clamp(s * 3.2, 50, 80), now, now - G.happy < 500);
   }
   g.restore();
@@ -143,12 +147,12 @@ function draw(now) {
 }
 let lastT = 0;
 function frame(now) { // called by the page while this half is open
-  const dt = now - lastT; lastT = now; if (G.slide > 0) G.slide = Math.max(0, G.slide - dt / 600);
+  const dt = now - lastT; lastT = now; G.view += calm ? G.page - G.view : (G.page - G.view) * Math.min(1, dt / 90);
   if (G.state === 'run') {
     const q = X.notes[G.i];
     if (q) {
       const L = LEN[q.d].join(', '); if ($('len').textContent !== L) $('len').textContent = L;
-      const prev = X.notes[G.i - 1], pg = q.bar >> 1; if (pg !== G.page && (!prev || now > prev.hit + prev.d * BEAT)) { G.page = pg; G.slide = calm ? 0 : 1; bird.x = null; G.since = now }
+      const prev = X.notes[G.i - 1], to = clamp(q.bar, 0, Math.max(0, X.bars - 2)); if (to === G.page) G.turn = 0; else if (!G.turn) G.turn = now + 450; else if (now > G.turn) { G.page = to; G.turn = 0 }
       if (!G.hint && me.hint === 'soon' && (q.wrong >= 2 || now - G.since > 7000 + (prev ? prev.d * BEAT : 0))) { G.hint = true; q.helped = !X.abc }
     } else if (now > G.end) finish();
     $('bar').style.transform = `scaleX(${G.i / X.notes.length})`;
