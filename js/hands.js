@@ -48,7 +48,7 @@ function fingerBadge(g, x, y, r, f, side) { g.beginPath(); g.arc(x, y, r, 0, 7);
 const Hands = { open: false, places: [], order: [], i: 0, ok: {}, flash: {}, done: null };
 {
 const cv = $('hdCv'), g = cv.getContext('2d'); let W = 0, H = 0, K = null, top = 0, since = 0;
-function size() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!r.width || !Hands.places.length) return; W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); const ms = Hands.places.flatMap(p => reach(p.side, p.thumb, p.black).map(x => x.m)); K = keyboard(Math.min(...ms), Math.max(...ms), W, H, me.mm); K.h = Math.min(H * .5, 150 * K.ww / 23.5); top = 6 }
+function size() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!r.width || !Hands.places.length) return; W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); const ms = Hands.places.flatMap(p => reach(p.side, p.thumb, p.black).map(x => x.m)); K = keyboard(Math.min(...ms), Math.max(...ms), W, H, me.mm); K.h = Math.min(H * .59, 150 * K.ww / 23.5); top = 6; made = null }
 const spot = m => m === 60 ? 'middle C' : m < 60 ? 'the low ' + letter(m) : letter(m);
 function words() {
   const p = Hands.order[Hands.i]; if (!p) { $('hdSay').textContent = 'Hands ready!'; $('hdTip').textContent = 'Here we go.'; return }
@@ -68,20 +68,41 @@ Hands.strike = (m, from, n) => {
   if (me.anyOct ? m % 12 === p.m % 12 : m === p.m) { counted(m, from, at); if (from === 'mic') learn(n, .08); Hands.flash[m].ok = true; Hands.ok[p.side + p.f] = now; Hands.i++; since = now; words(); if (Hands.i === Hands.order.length) Hands.end = now + 1300 }
   else if (from === 'touch' || n.sure) { Hands.flash[m].ok = false; $('hdTip').textContent = p.m > m ? 'A little higher ▶' : '◀ A little lower' }
 };
-// A soft glove seen from above: fingertips on the keys, palm below them. Mirror-image for the left hand.
+// The hand picture: a right hand and its mirror image, 1200 wide, drawn so the five fingertips sit 170 apart.
+const ART = { gap: 170, thumbX: 222, tip: [0, 222, 75, 40, 70, 140], base: [0, 0, 340, 302, 315, 340], spot: [0, [270, 322], [408, 188], [578, 158], [735, 182], [903, 236]], w: 1200, h: 940 };
+const EDGE = { 2: [[300, 0, 330, 340], [477, 40, 512, 302]], 3: [[477, 40, 512, 302], [650, 40, 655, 306]], 4: [[650, 40, 655, 306], [825, 120, 795, 340]], 5: [[825, 120, 795, 340], [1040, 0, 1040, 340]] };
+const shots = { R: new Image(), L: new Image() }; for (const k in shots) shots[k].onload = () => { made = null }; shots.R.src = 'img/hand-right.webp'; shots.L.src = 'img/hand-left.webp';
+let made = null;                               // both hands, posed on this song's keys, drawn once and reused every frame
+function pose() {
+  const d = Math.min(2, devicePixelRatio || 1), c = document.createElement('canvas'); c.width = W * d; c.height = H * d; const o = c.getContext('2d'); made = { c, tips: {} };
+  for (const p of Hands.places) {
+    const im = shots[p.side], s = K.ww / ART.gap, dir = p.side === 'R' ? 1 : -1, home = K.at[keyOf(p.thumb)].x, y0 = top + Math.min(K.h * .89, Math.max(K.h * .8, K.h * .65 + K.ww * 1.07)) - ART.tip[1] * s;
+    const X = x => home + dir * (x - ART.thumbX) * s, Y = y => y0 + y * s, sx = x => dir > 0 ? x : ART.w - x;   // picture place -> screen, and -> place in the mirrored file
+    const layer = document.createElement('canvas'); layer.width = c.width; layer.height = c.height; const l = layer.getContext('2d'); l.setTransform(d, 0, 0, d, 0, 0);
+    const keys = reach(p.side, p.thumb, p.black), ok = im.complete && im.naturalWidth, left = Math.min(X(0), X(ART.w));
+    if (ok) { l.drawImage(im, left, y0, ART.w * s, ART.h * s); if (Y(ART.h) < H) l.drawImage(im, 0, ART.h - 3, ART.w, 2, left, Y(ART.h) - 1, ART.w * s, H - Y(ART.h) + 2) }
+    for (const x of keys) {
+      let [bx, by] = ART.spot[x.f], px = X(bx), py = Y(by); const k = K.at[x.m];
+      if (k.k && ok) { // reach for a black key: lift this one finger out and stretch it up and across, row by row
+        const b = ART.base[x.f], t0 = ART.tip[x.f], [[a1, ay1, a2, ay2], [e1, ey1, e2, ey2]] = EDGE[x.f], at = (p1, y1, p2, y2, y) => p1 + (p2 - p1) * (y - y1) / (y2 - y1), lo = y => at(a1, ay1, a2, ay2, y), hi = y => at(e1, ey1, e2, ey2, y);
+        const natural = K.at[keyOf(dir > 0 ? p.thumb + x.f - 1 : p.thumb - x.f + 1)].x, dx = k.x - natural, grow = Math.max(1, (Y(b) - (top + K.h * .47)) / (Y(b) - Y(t0)));
+        const move = (px, y) => { const t = clamp((b - y) / (b - t0), 0, 1.1); return [X(px) + dx * t, Y(b) - (Y(b) - Y(y)) * grow] };
+        l.save(); l.globalCompositeOperation = 'destination-out'; l.beginPath(); l.moveTo(X(lo(0)), Y(0) - 4); l.lineTo(X(hi(0)), Y(0) - 4); l.lineTo(X(hi(b)), Y(b)); l.lineTo(X(lo(b)), Y(b)); l.closePath(); l.fill(); l.restore();
+        for (let y = 0; y < b; y += 2) { const f1 = lo(y), f2 = hi(y), [x1, yy] = move(f1, y), [x2] = move(f2, y); l.drawImage(im, Math.min(sx(f1), sx(f2)), y, f2 - f1, 3, Math.min(x1, x2), yy, Math.abs(x2 - x1), 3 * s * grow + .6) }
+        [px, py] = move(bx, by);
+      }
+      made.tips[p.side + x.f] = [px, py];
+    }
+    made.tips[p.side] = [X(600), Math.min(Y(600), H - 26)];
+    o.save(); o.shadowColor = '#2a0a1480'; o.shadowBlur = 14 * d; o.shadowOffsetY = 5 * d; o.drawImage(layer, 0, 0); o.restore();
+  }
+}
 function hand(p, now) {
-  const u = K.ww, dir = p.side === 'R' ? 1 : -1, ky = top, tips = reach(p.side, p.thumb, p.black).map(x => { const k = K.at[x.m], wait = Hands.order[Hands.i], lift = wait && wait.side === p.side && wait.f === x.f && !calm ? Math.sin(now / 200) * 4 : 0; return { ...x, x: k.x, y: ky + K.h * (k.k ? .52 : [0, .97, .8, .74, .79, .9][x.f]) - (Hands.ok[p.side + x.f] ? 0 : 4) + lift } });
-  const mid = tips[2].x + dir * u * .12, palmY = ky + K.h + u * 1.15, base = f => [mid + dir * (f - 3) * u * .52, palmY - u * (f === 1 ? -.2 : .32)];
-  const shape = (grow, c) => {
-    g.strokeStyle = g.fillStyle = c; g.lineCap = g.lineJoin = 'round';
-    for (const t of tips) { const [bx, by] = base(t.f); g.lineWidth = u * (t.f === 1 ? .56 : t.f === 5 ? .44 : .5) + grow; g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(t.x + (bx - t.x) * .25, by - (by - t.y) * .55, t.x, t.y); g.stroke() }
-    g.beginPath(); g.ellipse(mid, palmY + u * .35, u * 1.42 + grow / 2, u * 1.05 + grow / 2, 0, 0, 7); g.fill(); g.fillRect(mid - u * .95 - grow / 2, palmY + u * .5, u * 1.9 + grow, H);
-  };
-  shape(7, INK); shape(0, HAND[p.side]);
-  g.fillStyle = INK; g.font = '600 ' + clamp(u * .34, 17, 34) + 'px Fredoka,Nunito,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.side === 'R' ? 'Right hand' : 'Left hand', mid, Math.min(palmY + u * .45, H - 26));
-  for (const t of tips) {
-    const done = Hands.ok[p.side + t.f], r = clamp(u * .2, 12, 25), cur = Hands.order[Hands.i], hot = cur && cur.side === p.side && cur.f === t.f;
-    g.beginPath(); g.arc(t.x, t.y, r, 0, 7); g.fillStyle = done ? '#13867d' : hot ? '#a01735' : '#fff'; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.5; g.stroke(); g.fillStyle = done || hot ? '#fff' : INK; g.font = '800 ' + r * 1.35 + 'px Nunito,system-ui,sans-serif'; g.fillText(done ? '✓' : t.f, t.x, t.y + 1);
+  const u = K.ww; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const [lx, ly] = made.tips[p.side]; g.fillStyle = '#5b2a12'; g.font = '600 ' + clamp(u * .32, 11, 34) + 'px Fredoka,Nunito,sans-serif'; g.fillText(p.side === 'R' ? 'Right hand' : 'Left hand', lx, ly);
+  for (let f = 1; f <= 5; f++) {
+    const [x, y] = made.tips[p.side + f], done = Hands.ok[p.side + f], cur = Hands.order[Hands.i], hot = cur && cur.side === p.side && cur.f === f, r = clamp(u * .2, 8, 25) * (hot && !calm ? 1.12 + .1 * Math.sin(now / 170) : 1);
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = done ? '#13867d' : hot ? '#a01735' : '#fff'; g.fill(); g.strokeStyle = done || hot ? '#fff' : INK; g.lineWidth = 2.5; g.stroke(); g.fillStyle = done || hot ? '#fff' : INK; g.font = '800 ' + r * 1.35 + 'px Nunito,system-ui,sans-serif'; g.fillText(done ? '✓' : f, x, y + 1);
   }
 }
 Hands.frame = now => {
@@ -94,7 +115,7 @@ Hands.frame = now => {
   g.textAlign = 'center'; g.textBaseline = 'middle'; const used = new Set(Hands.order.map(o => o.m));
   for (const k of K.keys) if (k.k && used.has(k.m)) { g.fillStyle = Hands.order[Hands.i]?.m === k.m ? INK : IVORY; g.font = '800 ' + clamp(K.ww * .22, 12, 24) + 'px Nunito,system-ui,sans-serif'; g.fillText(letter(k.m), k.x, top + K.h * .3) }
   for (const k of K.keys) if (!k.k) { g.fillStyle = used.has(k.m) ? INK : '#b49c96'; g.font = '800 ' + clamp(K.ww * .26, 13, 28) + 'px Nunito,system-ui,sans-serif'; const gap = keyGap(k); g.fillText(letter(k.m), gap, top + K.h * .3) }
-  for (const p of Hands.places) hand(p, now);
+  if (!made) pose(); g.drawImage(made.c, 0, 0, W, H); for (const p of Hands.places) hand(p, now);
 };
 // the part of a white key left showing between its black neighbours
 function keyGap(k) { const l = K.at[k.m - 1], r = K.at[k.m + 1], a = l?.k ? l.x + l.w / 2 : k.x - k.w / 2, b = r?.k ? r.x - r.w / 2 : k.x + k.w / 2; return (a + b) / 2 }

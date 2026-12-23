@@ -54,4 +54,5 @@ No build step is needed. The microphone only works on a secure (`https://`) addr
 
 © 2027 Jasper Ang. All rights reserved.
 The code, artwork and levels are original works. Please don't copy, redistribute or sell them without permission.
+The hand picture was made with Canva's image generator.
 The songs are traditional or out of copyright. The typefaces Fredoka and Nunito, and the music symbols from Bravura, are used under the SIL Open Font License 1.1 (see `fonts/`).
