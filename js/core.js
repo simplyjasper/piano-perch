@@ -105,7 +105,7 @@ function keyboard(lo, hi, W, H, mm) {
 function drawKeys(g, K, W, H, now, flash, want, names, fingers) { // fingers: {midi: {f, side}} to show on the keys
   const ky = H - K.h; g.fillStyle = INK; g.fillRect(0, ky, W, K.h); g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const pass of [false, true]) for (const k of K.keys) {
-    if (k.k !== pass) continue; const f = flash[k.m], on = f && now - f.t < 320 || isHeld(k.m), h = k.k ? K.h * .63 : K.h - 2, w = want === k.m;
+    if (k.k !== pass) continue; const f = flash[k.m], on = f && now - f.t < 320 || isHeld(k.m), h = k.k ? K.h * (K.cut || .63) : K.h - 2, w = want === k.m;
     g.fillStyle = on ? (f?.ok === false ? '#ffab8f' : f?.ok ? '#6fe0d2' : '#f3d9a4') : w ? '#ffcb3d' : k.k ? INK : IVORY;
     const y = ky + (on ? 4 : 0); g.beginPath(); if (g.roundRect) g.roundRect(k.x - k.w / 2 + 1, y, k.w - 2, h, [0, 0, 6, 6]); else g.rect(k.x - k.w / 2 + 1, y, k.w - 2, h); g.fill();
     if (k.k) { g.strokeStyle = '#7a3a4b'; g.lineWidth = 1.5; g.stroke() }
@@ -113,7 +113,7 @@ function drawKeys(g, K, W, H, now, flash, want, names, fingers) { // fingers: {m
     const p = fingers?.[k.m]; if (p && K.ww > 40) { const r = clamp(K.ww * .13, 8, 15); fingerBadge(g, names && !k.k ? k.x + k.w / 2 - r - 5 : k.x, k.k ? ky + h * .55 : ky + h - 48, r, p.f, p.side) }
   }
 }
-function keyAt(K, H, x, y) { const ky = H - K.h; if (y < ky) return null; return K.keys.find(k => k.k && y < ky + K.h * .63 && Math.abs(x - k.x) < k.w / 2) || K.keys.find(k => !k.k && Math.abs(x - k.x) <= k.w / 2) || null }
+function keyAt(K, H, x, y) { const ky = H - K.h; if (y < ky) return null; return K.keys.find(k => k.k && y < ky + K.h * (K.cut || .63) && Math.abs(x - k.x) < k.w / 2) || K.keys.find(k => !k.k && Math.abs(x - k.x) <= k.w / 2) || null }
 
 /* ---------- the bird, and small pictures ---------- */
 const svg = (b, s = 48) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true">${b}</svg>`;
