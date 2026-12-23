@@ -45,6 +45,9 @@ function playable(cv, keyFor, strike) {
   cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); // no long-press menu
 }
 addEventListener('blur', liftAll);
+// Keys hidden but no mic to listen with: a tap anywhere on the page means "I played that one".
+const byPage = () => me.piano === 'real' && !mic.on;
+function earUi(box, text, watch) { const t = byPage(); box.hidden = watch || !mic.on && !t; box.classList.toggle('tap', t); text.textContent = t ? 'Tap after each note' : 'I’m listening' }
 
 /* ---------- one answer per strike ---------- */
 // The mic and the screen both count. If the same key arrives from both at once, count it once.
@@ -85,7 +88,7 @@ function learn(n, k) { // follow this piano's tuning and usual loudness from not
   if (mic.ear && Math.abs(n.cents) < 45) mic.ear.tuning = mic.tuning = clamp(mic.tuning + n.cents * k, -45, 45);
 }
 const micFail = e => e?.name === 'NotFoundError' ? 'Grown-ups: no microphone was found on this device.'
-  : /claude/.test(location.hostname) ? 'Grown-ups: the mic isn’t available. If you just allowed it, the page may have reloaded, so press Play once more. In the Claude app the mic doesn’t work: open this page in Safari.'
+  : /claude/.test(location.hostname) ? 'Grown-ups: the mic isn’t available. If you just allowed it, the page may have reloaded, so press Play once more. The Claude app doesn’t allow the mic. To have your piano heard, open simplyjasper.github.io/piano-perch in Safari.'
     : 'Grown-ups: the mic is switched off for this page. Allow the microphone in the browser’s settings for this website, then press Play again.';
 
 /* ---------- life-size keyboard ---------- */

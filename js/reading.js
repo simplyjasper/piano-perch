@@ -82,16 +82,17 @@ function spell() {
 /* ---------- playing ---------- */
 const G = { state: 'idle', i: 0, page: 0, view: 0, turn: 0, since: 0, hint: false, flash: {}, sparks: [], word: null, happy: 0 }, BEAT = 800; // ms per counted beat
 function range() { if (mic.ear) { const o = $('set').open; mic.ear.lo = o ? 40 : Math.max(38, X.lo - 9); mic.ear.hi = o ? 96 : X.hi + 10 } }
-function reset() { compose(); Object.assign(G, { i: 0, page: 0, view: 0, turn: 0, since: performance.now(), hint: false, word: null, sparks: [], end: 0 }) }
-async function begin() {
-  const tap = me.piano === 'screen';
+function reset() { compose(); Object.assign(G, { i: 0, paged: false, page: 0, view: 0, turn: 0, since: performance.now(), hint: false, word: null, sparks: [], end: 0 }) }
+const keysUi = () => { $('keys').textContent = me.piano === 'real' ? 'Show keys' : 'Hide keys'; earUi($('ear'), $('earT'), false) };
+async function begin(quiet) {   // quiet: keys hidden and no mic, so she taps the page after each note
+  const tap = me.piano === 'screen' || quiet === true;
   $('micNote').hidden = true; audio(); G.byMic = !tap;
-  if (!tap && !mic.on) { $('play').disabled = true; $('play').textContent = 'Turning on ears…'; try { await startMic() } catch (e) { $('micWhy').textContent = micFail(e); $('micNote').hidden = false; return } finally { $('play').disabled = false; $('play').textContent = 'Play' } }
+  if (!tap && !mic.on) { $('play').disabled = true; $('play').textContent = 'Turning on ears…'; try { await startMic() } catch (e) { $('micWhy').textContent = micFail(e); $('micNote').hidden = false; $('pagePlay').hidden = me.piano !== 'real'; mic.bad = true; $('micNote').scrollIntoView({ block: 'nearest' }); return } finally { $('play').disabled = false; $('play').textContent = 'Play' } }
   if (tap && mic.on) stopMic(); reset(); ready();
 }
 const ready = () => Hands.show(cur().name, X.notes, () => carryOn(false));
-async function carryOn(over) { audio(); if (G.byMic && !mic.on) try { await startMic() } catch (e) { home(); $('micWhy').textContent = micFail(e); $('micNote').hidden = false; return } if (over) reset(); range(); go() }
-function go() { G.state = 'run'; G.happy = 0; G.since = performance.now(); $('app').classList.add('playing'); $('plaque').hidden = true; $('hud').hidden = false; $('ear').hidden = !mic.on; size(); awake(true) }
+async function carryOn(over) { audio(); if (G.byMic && !mic.on) try { await startMic() } catch (e) { home(); $('micWhy').textContent = micFail(e); $('micNote').hidden = false; $('pagePlay').hidden = me.piano !== 'real'; mic.bad = true; $('micNote').scrollIntoView({ block: 'nearest' }); return } if (over) reset(); range(); go() }
+function go() { G.state = 'run'; G.happy = 0; G.since = performance.now(); $('app').classList.add('playing'); $('plaque').hidden = true; $('hud').hidden = false; keysUi(); size(); awake(true) }
 function show(w) { for (const k of ['pick', 'paused', 'done']) $(k).hidden = k !== w; $('plaque').hidden = false; $('hud').hidden = true; awake(false) }
 function pause() { if (G.state !== 'run') return; G.state = 'pause'; show('paused') }
 function home() { G.state = 'idle'; $('app').classList.remove('playing'); show('pick'); reset(); list(); pickUi(); size() }
@@ -105,12 +106,13 @@ function strike(m, from, n) {
     if (G.i === X.notes.length) G.end = now + Math.min(q.d * BEAT, 1200) + 300;
   } else if (from === 'touch' || n.sure) { q.wrong++; G.flash[m].ok = false; G.word = { w: q.m > m ? 'Higher ▶' : '◀ Lower', bad: true, t: now } }
 }
+function pageTap() { const q = X.notes[G.i]; if (q) { G.paged = true; strike(q.m, 'touch') } }
 const heardNote = n => strike(n.midi, 'mic', n);
 function finish() {
   G.state = 'done'; const n = X.notes.filter(q => !q.tied).length, first = X.notes.filter(q => !q.tied && !q.wrong && !q.helped).length, acc = first / n, st = starsFor(acc), k = key(cur());
-  if (!(best[k] >= acc)) { best[k] = acc; store.set('best', best) }
-  $('stars').innerHTML = stars(st, 84); $('stars').setAttribute('aria-label', st + ' of 3 stars'); $('yay').textContent = ['Good reading', 'Well done', 'Brilliant'][st - 1] + (me.who ? ', ' + me.who + '!' : '!');
-  $('sum').textContent = 'You read ' + n + ' notes.'; const t = {}; for (const q of X.notes) if (q.wrong || q.helped) t[q.m] = 1; const hard = Object.keys(t).map(m => nameOf(+m));
+  if (!G.paged && !(best[k] >= acc)) { best[k] = acc; store.set('best', best) }
+  $('stars').hidden = G.paged; $('stars').innerHTML = stars(st, 84); $('stars').setAttribute('aria-label', st + ' of 3 stars'); $('yay').textContent = ['Good reading', 'Well done', 'Brilliant'][G.paged ? 1 : st - 1] + (me.who ? ', ' + me.who + '!' : '!');
+  $('sum').textContent = G.paged ? 'You played along. Stars are saved when the app can hear the piano or the keys are shown.' : 'You read ' + n + ' notes.'; const t = {}; for (const q of X.notes) if (q.wrong || q.helped) t[q.m] = 1; const hard = Object.keys(t).map(m => nameOf(+m));
   $('more').textContent = first + ' of ' + n + ' were right first time without help. ' + (hard.length ? 'Notes to practise: ' + hard.join(', ') + '.' : 'No tricky notes this time.') + ' The app checks which key is played, not how long it is held.';
   $('nextL').hidden = !after(); save(); show('done'); cheer();
 }
@@ -121,9 +123,9 @@ const cv = $('cv'), g = cv.getContext('2d'); let W = 0, H = 0, M = {};
 function size() { const r = $('stage').getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); layout() }
 function layout() { // sizes in staff spaces (s), then centred on the sheet
   if (!W || !X.notes.length) return; X.K = keyboard(X.lo, X.hi, W, H, me.mm); if (me.piano === 'real') X.K.h = 0; const top = 68, h = H - X.K.h - top - 12, both = X.clefs.length > 1, rows = both ? 27.6 : 16.5;
-  const least = Math.min(...X.notes.map(n => n.d)), s = Math.min(h / (rows + (least < 1 ? 1.6 : 0)), (W - 24) / (least < 1 ? 52 : 40), X.K.h ? 30 : 42), y0 = top + (h - (rows + (least < 1 ? 1.6 : 0)) * s) / 2, t = y0 + (both ? 8.6 : 10) * s; bird.x = null;
-  M = { s, top, h, x0: 12 + 1.2 * s, x1: W - 12 - 1.2 * s, base: { treble: t, bass: both ? t + Math.max(12.3 * s, least < 1 ? 7.9 * s + 62 : 0) : t } };   // base = y of the bottom line
-  M.first = M.x0 + (7.6 + SIG[X.sig].length * 1.1) * s; M.stack = least < 1; const room = M.x1 - M.first; M.n = least < 1 ? clamp(room / (Math.max(40, 2.3 * s) * X.beats / least), 1.15, 2) : 2; M.bw = room / M.n;   // bars in view: two, or fewer where quavers would crowd
+  const least = Math.min(...X.notes.map(n => n.d)), stack = least < 1 || W < 500, s = Math.min(h / (rows + (stack ? 1.6 : 0)), (W - 24) / (least < 1 ? 52 : 40), X.K.h ? 30 : 42), y0 = top + (h - (rows + (stack ? 1.6 : 0)) * s) / 2, t = y0 + (both ? 8.6 : 10) * s; bird.x = null;
+  M = { s, top, h, x0: 12 + 1.2 * s, x1: W - 12 - 1.2 * s, base: { treble: t, bass: both ? t + Math.max(12.3 * s, stack ? 7.9 * s + 62 : 0) : t } };   // base = y of the bottom line
+  M.first = M.x0 + (7.6 + SIG[X.sig].length * 1.1) * s; M.stack = stack; const room = M.x1 - M.first; M.n = least < 1 ? clamp(room / (Math.max(40, 2.3 * s) * X.beats / least), 1.15, 2) : 2; M.bw = room / M.n;   // bars in view: two, or fewer where quavers would crowd
 }
 const LOW = { treble: C4 + 2, bass: C4 - 10 };                                            // bottom lines: E4 and G2
 const yOf = n => M.base[n.clef] - (n.st - LOW[n.clef]) * M.s / 2;
@@ -211,7 +213,13 @@ function pickUi() {
 }
 const redo = () => { reset(); pickUi() };
 $('list').onclick = e => { const b = e.target.closest('button'); if (!b) return; opt.lv = b.dataset.id; for (const x of $('list').querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); redo() };
-$('piano').onclick = e => { const v = e.target.dataset.v; if (v) { me.piano = v; $('micNote').hidden = true; if (v === 'screen' && mic.on) stopMic(); saveMe(); layout(); pickUi() } };
+$('piano').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v) { me.piano = v; $('micNote').hidden = true; if (v === 'screen' && mic.on) stopMic(); saveMe(); layout(); pickUi() } };
+$('pagePlay').onclick = () => begin(true);
+$('keys').onclick = async () => { // hide or show the keys without leaving the song
+  liftAll(); me.piano = me.piano === 'real' ? mic.on ? 'both' : 'screen' : 'real'; saveMe(); keysUi(); layout();
+  if (me.piano === 'real' && !mic.on && !mic.bad) try { await startMic(); G.byMic = true; range(); keysUi() } catch { mic.bad = true } else G.byMic = mic.on;
+};
+cv.addEventListener('pointerdown', () => { if (G.state === 'run' && byPage()) pageTap() });
 $('tapPlay').onclick = () => { me.piano = 'screen'; saveMe(); layout(); pickUi(); begin() };
 $('hand').onclick = e => { const v = e.target.dataset.v; if (v) { opt.hand = v; redo(); list() } };
 $('mClef').onclick = e => { const v = e.target.dataset.v; if (v) { opt.mix.clef = v; redo() } }; $('mN').onclick = e => { const v = +e.target.dataset.v; if (v) { opt.mix.n = v; redo() } };

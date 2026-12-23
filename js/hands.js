@@ -54,7 +54,7 @@ function size() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePi
 const spot = m => m === 60 ? 'middle C' : m < 60 ? 'the low ' + letter(m) : letter(m);
 function words() {
   const p = Hands.order[Hands.i]; if (!p) { $('hdSay').textContent = 'Hands ready!'; $('hdTip').textContent = 'Here we go.'; return }
-  const key = me.piano === 'real' ? 'that key on your piano.' : 'the yellow key.', first = p.f === Hands.order.find(o => o.side === p.side).f;
+  const key = me.piano === 'real' && mic.on ? 'that key on your piano.' : 'the yellow key.', first = p.f === Hands.order.find(o => o.side === p.side).f;
   $('hdSay').textContent = (first ? (p.side === 'R' ? 'Right hand. ' : 'Left hand. ') : '') + (p.f === 1 ? 'Put your thumb on ' : 'Now your ' + FINGER[p.f] + ' on ') + spot(p.m) + '.';
   $('hdTip').textContent = first ? 'Curve your fingers, as if you’re holding a little ball. Then press ' + key : 'That’s finger ' + p.f + '. Press ' + key;
 }
@@ -66,7 +66,7 @@ Hands.show = (name, notes, done) => {
 };
 Hands.close = go => { if (!Hands.open) return; Hands.open = false; liftAll(); $('hands').hidden = true; awake(false); if (go) Hands.done() };
 Hands.strike = (m, from, n) => {
-  if (from === 'touch' && me.piano === 'real') return;   // here the picture only shows where to go
+  if (from === 'touch' && me.piano === 'real' && mic.on) return;   // here the picture only shows where to go
   const now = performance.now(), p = Hands.order[Hands.i], at = from === 'mic' ? n.at : now; Hands.flash[m] = { t: now, ok: null }; if (!p || twin(m, from, at)) return;
   if (me.anyOct ? m % 12 === p.m % 12 : m === p.m) { counted(m, from, at); if (from === 'mic') learn(n, .08); Hands.flash[m].ok = true; Hands.ok[p.side + p.f] = now; Hands.i++; since = now; words(); if (Hands.i === Hands.order.length) Hands.end = now + 1300 }
   else if (from === 'touch' || n.sure) { Hands.flash[m].ok = false; $('hdTip').textContent = p.m > m ? 'A little higher ▶' : '◀ A little lower' }

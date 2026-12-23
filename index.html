@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/app.css?v=7357d0a9">
+<link rel="stylesheet" href="css/app.css?v=c1502590">
 </head>
 <body>
 <header class="top">
@@ -65,14 +65,14 @@
 <aside><header><p id="s-hi" class="hi"></p></header><div id="s-list" class="list" aria-label="Songs"></div>
 <div class="foot"><button id="s-addSong" class="addSong btn ghost">Add a song</button></div></aside>
 <main id="s-stage" class="stage"><canvas id="s-cv" class="cv" role="img" aria-label="Notes falling towards a piano keyboard"></canvas>
-<div id="s-hud" class="hud" hidden><button id="s-pause" class="pause">Stop</button><div class="track"><div id="s-bar" class="bar"></div></div><div id="s-ear" class="ear"><div id="s-lvl" class="lvl"><i></i></div><span id="s-earT" class="earT"></span></div></div>
+<div id="s-hud" class="hud" hidden><button id="s-pause" class="pause">Stop</button><button id="s-keys" class="keysBtn">Hide keys</button><div class="track"><div id="s-bar" class="bar"></div></div><div id="s-ear" class="ear"><div id="s-lvl" class="lvl"><i></i></div><span id="s-earT" class="earT"></span></div></div>
 <section id="s-plaque" class="plaque" aria-live="polite">
 <div id="s-pick" class="pick"><h2 id="s-ttl" class="ttl"></h2><p id="s-where" class="where"></p>
-<div class="seg piano" id="s-piano" role="group" aria-label="Which piano"><button data-v="real">My piano</button><button data-v="screen">Screen piano</button><button data-v="both">Both</button></div>
+<div class="seg piano" id="s-piano" role="group" aria-label="Which piano"><button data-v="real">My piano<small>Hide keys</small></button><button data-v="screen">Screen piano<small>Mic off</small></button><button data-v="both">Both<small>Show keys</small></button></div>
 <div class="seg mode" id="s-mode"><button data-v="wait">Wait for me</button><button data-v="time">With the beat</button><button data-v="watch">Show me</button></div>
 <div class="seg speed" id="s-speed" aria-label="Speed"><button data-v="0.5">Slow</button><button data-v="0.75">Medium</button><button data-v="1">Fast</button></div>
 <button class="go play" id="s-play">Play</button>
-<div class="note micNote" id="s-micNote" hidden><span id="s-micWhy" class="micWhy"></span><br><button id="s-tapPlay" class="tapPlay">Use the screen piano</button></div></div>
+<div class="note micNote" id="s-micNote" hidden><span id="s-micWhy" class="micWhy"></span><br><button id="s-tapPlay" class="tapPlay">Use the screen piano</button><button id="s-pagePlay" class="tapPlay">Keep keys hidden, tap after each note</button></div></div>
 <div id="s-paused" class="paused" hidden><h2>Having a rest</h2><div class="acts"><button class="go resume" id="s-resume">Carry on</button><button id="s-again1" class="again1">Start again</button><button id="s-quit1" class="quit1">Songs</button></div></div>
 <div id="s-done" class="done" hidden><div class="big stars" id="s-stars" role="img"></div><h2 id="s-yay" class="yay"></h2><p id="s-sum" class="sum"></p><div class="acts"><button class="go again2" id="s-again2">Again!</button><button id="s-quit2" class="quit2">Songs</button></div>
 <details><summary>For grown-ups</summary><p id="s-more" class="more"></p><button id="s-fixLag" class="fixLag" hidden></button></details></div>
@@ -82,16 +82,16 @@
 <aside><header><p id="r-hi" class="hi"></p></header><div id="r-list" class="list" aria-label="Levels"></div>
 </aside>
 <main id="r-stage" class="stage"><canvas id="r-cv" class="cv" role="img" aria-label="Music notes on a staff above a piano keyboard"></canvas>
-<div id="r-hud" class="hud" hidden><button id="r-pause" class="pause">Stop</button><b id="r-len" class="len"></b><div class="track"><div id="r-bar" class="bar"></div></div><div id="r-ear" class="ear"><div id="r-lvl" class="lvl"><i></i></div><span>I’m listening</span></div><button id="r-help" class="help">Help me</button></div>
+<div id="r-hud" class="hud" hidden><button id="r-pause" class="pause">Stop</button><button id="r-keys" class="keysBtn">Hide keys</button><b id="r-len" class="len"></b><div class="track"><div id="r-bar" class="bar"></div></div><div id="r-ear" class="ear"><div id="r-lvl" class="lvl"><i></i></div><span id="r-earT" class="earT">I’m listening</span></div><button id="r-help" class="help">Help me</button></div>
 <section id="r-plaque" class="plaque" aria-live="polite">
 <div id="r-pick" class="pick"><h2 id="r-ttl" class="ttl"></h2><p id="r-where" class="where"></p><div id="r-learn" class="learn"></div>
-<div class="seg piano" id="r-piano" role="group" aria-label="Which piano"><button data-v="real">My piano</button><button data-v="screen">Screen piano</button><button data-v="both">Both</button></div>
+<div class="seg piano" id="r-piano" role="group" aria-label="Which piano"><button data-v="real">My piano<small>Hide keys</small></button><button data-v="screen">Screen piano<small>Mic off</small></button><button data-v="both">Both<small>Show keys</small></button></div>
 <div id="r-hand" class="seg hand"><button data-v="treble">Right hand</button><button data-v="bass">Left hand</button></div>
 <div id="r-mix" class="mix"><div class="seg mClef" id="r-mClef"><button data-v="treble">Treble</button><button data-v="bass">Bass</button><button data-v="both">Both</button></div>
 <div class="seg mN" id="r-mN" aria-label="How many different notes"><button data-v="3">3 notes</button><button data-v="5">5 notes</button><button data-v="8">8 notes</button><button data-v="11">All</button></div>
 <div class="seg mLen" id="r-mLen" aria-label="Note lengths"><button data-v="1">Crotchets</button><button data-v="2">Minims</button><button data-v="4">Semibreves</button></div></div>
 <button class="go play" id="r-play">Play</button>
-<div class="note micNote" id="r-micNote" hidden><span id="r-micWhy" class="micWhy"></span><br><button id="r-tapPlay" class="tapPlay">Use the screen piano</button></div></div>
+<div class="note micNote" id="r-micNote" hidden><span id="r-micWhy" class="micWhy"></span><br><button id="r-tapPlay" class="tapPlay">Use the screen piano</button><button id="r-pagePlay" class="tapPlay">Keep keys hidden, tap after each note</button></div></div>
 <div id="r-paused" class="paused" hidden><h2>Having a rest</h2><div class="acts"><button class="go resume" id="r-resume">Carry on</button><button id="r-again1" class="again1">Start again</button><button id="r-quit1" class="quit1">Levels</button></div></div>
 <div id="r-done" class="done" hidden><div class="big stars" id="r-stars" role="img"></div><h2 id="r-yay" class="yay"></h2><p id="r-sum" class="sum"></p><div class="acts"><button class="go nextL" id="r-nextL">Next level</button><button id="r-again2" class="again2">Again!</button><button id="r-quit2" class="quit2">Levels</button></div>
 <details><summary>For grown-ups</summary><p id="r-more" class="more"></p></details></div>
@@ -140,10 +140,10 @@
 <div class="acts"><button class="go">Save</button><button type="button" id="pfDel">Remove player</button><button type="button" data-close>Cancel</button></div></form></dialog>
 
 <script src="js/listener.js?v=64f8d2d9"></script>
-<script src="js/core.js?v=ef21deb8"></script>
-<script src="js/hands.js?v=b57125ae"></script>
-<script src="js/falling.js?v=07388889"></script>
-<script src="js/reading.js?v=79afcefd"></script>
+<script src="js/core.js?v=59f2c404"></script>
+<script src="js/hands.js?v=61d3a26c"></script>
+<script src="js/falling.js?v=b652cb56"></script>
+<script src="js/reading.js?v=c3545f47"></script>
 <script src="js/app.js?v=a1454408"></script>
 <div id="ja-copyright" style="position:fixed;right:8px;bottom:6px;z-index:2147483647;font:11px/1.2 system-ui,-apple-system,sans-serif;color:#555;background:rgba(255,255,255,.75);padding:2px 6px;border-radius:6px;pointer-events:none;">© 2027 Jasper Ang</div>
 </body>
