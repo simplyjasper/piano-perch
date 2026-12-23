@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Piano Perch</title>
+<meta name="claude:search" content="A piano practice site for young beginners, with a home page, a player for each child and two games. In Falling notes, songs drop down strings to a life-size keyboard, in the style of a dance arcade game. In Read music, crotchets, minims and semibreves on treble and bass clef staves wait for the right key. It listens to a real piano through the microphone, or the child taps the keys on screen. A bird in the child's chosen colour perches on the next note. Warm paper, crimson and teal look.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A piano game for young beginners. It listens as your child plays a real piano, waits for every right note, and teaches treble and bass clef one small step at a time.">
+<meta name="theme-color" content="#a01735">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Piano Perch">
+<meta property="og:description" content="Play the note, land the bird. A piano game for young beginners that listens to a real piano.">
+<meta property="og:url" content="https://simplyjasper.github.io/piano-perch/">
+<meta property="og:image" content="https://simplyjasper.github.io/piano-perch/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-title" content="Piano Perch">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+<a class="brand" href="#home" aria-label="Piano Perch home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#a01735"/><path d="M8 42h14.500v22H8zM24.700 42h14.500v22H24.700zM41.400 42H56v22H41.400z" fill="#fff5e0"/><path d="M19 42h9v12h-9zM36 42h9v12h-9z" fill="#2a0a14"/><path d="M0 40h64" stroke="#e9b44c" stroke-width="4"/><g data-bird="teal" transform="translate(13 5) scale(.76)"></g></svg><span>Piano Perch</span></a>
+<nav aria-label="Games"><a href="#songs" id="tab-songs" data-go="songs"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 4h14v14l-7 7-7-7zM27 15h14v14l-7 7-7-7z" fill="#ffcb3d" stroke="#2a0a14" stroke-width="2.5" stroke-linejoin="round"/><path d="M3 43h42" stroke="#e9b44c" stroke-width="5"/></svg>Falling notes</a><a href="#reading" id="tab-reading" data-go="reading"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fff"/><g transform="translate(16 31) scale(.024 -.024)"><path d="M376 415C374 427 376 428 382 434C490 535 572 662 572 815C572 902 548 988 507 1048C492 1070 466 1098 455 1098C441 1098 410 1072 390 1050C316 968 292 843 292 739C292 681 299 616 306 575C308 563 309 561 297 551C153 432 0 289 0 87C0 -87 119 -252 364 -252C387 -252 413 -250 433 -246C444 -244 446 -243 448 -255C460 -322 475 -409 475 -456C475 -604 375 -622 316 -622C262 -622 236 -606 236 -593C236 -586 245 -583 268 -576C299 -567 335 -540 335 -482C335 -427 300 -380 239 -380C172 -380 132 -433 132 -495C132 -560 171 -658 322 -658C389 -658 519 -628 519 -458C519 -401 501 -306 490 -244C488 -232 489 -233 503 -227C604 -187 671 -102 671 11C671 139 577 252 430 252C404 252 404 252 401 270ZM470 943C503 943 530 916 530 861C530 750 435 660 356 591C349 585 345 586 343 599C339 625 337 659 337 691C337 847 409 943 470 943ZM361 262C364 243 364 244 346 238C258 208 201 129 201 44C201 -46 248 -110 316 -133C324 -136 336 -139 343 -139C351 -139 355 -134 355 -128C355 -121 347 -118 340 -115C298 -97 268 -54 268 -8C268 49 307 92 368 109C384 113 386 112 388 101L438 -197C440 -208 439 -208 424 -211C408 -214 388 -216 368 -216C193 -216 80 -119 80 20C80 79 90 158 173 252C233 319 279 356 326 394C336 402 338 401 340 390ZM430 103C428 115 429 118 441 117C522 110 589 42 589 -46C589 -109 551 -160 495 -188C483 -194 481 -194 479 -182Z" fill="#13756d"/></g></svg>Read music</a></nav>
+<claude-people></claude-people><claude-share></claude-share>
+<button id="whoBtn" aria-label="Change player" hidden></button>
+<button id="openSet" aria-label="Settings for grown-ups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
+</header>
+
+<div id="home">
+<section class="wrap hero"><div><h1>Play the note, land the bird.</h1>
+<p>Piano Perch listens while your child plays a real piano, and waits for every right note. Made for beginners aged about 5 to 8.</p>
+<div id="whoBox"></div></div>
+<svg viewBox="0 0 600 500" role="img" aria-label="Three little birds perched on music notes above piano keys">
+<rect width="600" height="500" fill="#fbd9a0"/><circle cx="474" cy="96" r="62" fill="#ffefc4"/><path d="M0 330V250Q130 190 270 262T600 226V330z" fill="#f3b765"/>
+<g fill="none" stroke="#a01735" stroke-width="4"><path d="M-10 130C140 84 380 174 610 116"/><path d="M-10 160C140 114 380 204 610 146"/><path d="M-10 190C140 144 380 234 610 176"/><path d="M-10 220C140 174 380 264 610 206"/><path d="M-10 250C140 204 380 294 610 236"/></g><path transform="translate(26 216) scale(.118 -.118)" d="M376 415C374 427 376 428 382 434C490 535 572 662 572 815C572 902 548 988 507 1048C492 1070 466 1098 455 1098C441 1098 410 1072 390 1050C316 968 292 843 292 739C292 681 299 616 306 575C308 563 309 561 297 551C153 432 0 289 0 87C0 -87 119 -252 364 -252C387 -252 413 -250 433 -246C444 -244 446 -243 448 -255C460 -322 475 -409 475 -456C475 -604 375 -622 316 -622C262 -622 236 -606 236 -593C236 -586 245 -583 268 -576C299 -567 335 -540 335 -482C335 -427 300 -380 239 -380C172 -380 132 -433 132 -495C132 -560 171 -658 322 -658C389 -658 519 -628 519 -458C519 -401 501 -306 490 -244C488 -232 489 -233 503 -227C604 -187 671 -102 671 11C671 139 577 252 430 252C404 252 404 252 401 270ZM470 943C503 943 530 916 530 861C530 750 435 660 356 591C349 585 345 586 343 599C339 625 337 659 337 691C337 847 409 943 470 943ZM361 262C364 243 364 244 346 238C258 208 201 129 201 44C201 -46 248 -110 316 -133C324 -136 336 -139 343 -139C351 -139 355 -134 355 -128C355 -121 347 -118 340 -115C298 -97 268 -54 268 -8C268 49 307 92 368 109C384 113 386 112 388 101L438 -197C440 -208 439 -208 424 -211C408 -214 388 -216 368 -216C193 -216 80 -119 80 20C80 79 90 158 173 252C233 319 279 356 326 394C336 402 338 401 340 390ZM430 103C428 115 429 118 441 117C522 110 589 42 589 -46C589 -109 551 -160 495 -188C483 -194 481 -194 479 -182Z" fill="#a01735"/>
+<g transform="translate(196 205)"><ellipse rx="19" ry="14" transform="rotate(-20)" fill="#2a0a14"/><path d="M17-5V-84" stroke="#2a0a14" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(330 190)"><ellipse rx="19" ry="14" transform="rotate(-20)" fill="#2a0a14"/><path d="M17-5V-84" stroke="#2a0a14" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(462 218)"><ellipse rx="19" ry="14" transform="rotate(-20)" fill="#2a0a14"/><path d="M17-5V-84" stroke="#2a0a14" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(171 34)"><g class="bob "><g data-bird="blue" transform="scale(1.75)"></g></g></g><g transform="translate(303 16)"><g class="bob b"><g data-bird="teal" data-up transform="scale(1.95)"></g></g></g><g transform="translate(438 48)"><g class="bob c"><g data-bird="red" transform="scale(1.75)"></g></g></g>
+<path d="M0 318h600v20H0z" fill="#a01735"/><path d="M0 314h600" stroke="#e9b44c" stroke-width="8"/><rect x="1.5" y="330" width="63.7" height="190" rx="8" fill="#fff5e0"/><rect x="68.2" y="330" width="63.7" height="190" rx="8" fill="#fff5e0"/><rect x="134.8" y="330" width="63.7" height="190" rx="8" fill="#fff5e0"/><rect x="201.5" y="330" width="63.7" height="190" rx="8" fill="#fff5e0"/><rect x="268.2" y="330" width="63.7" height="190" rx="8" fill="#fff5e0"/><rect x="334.8" y="330" width="63.7" height="190" rx="8" fill="#ffcb3d"/><rect x="401.5" y="330" width="63.7" height="190" rx="8" fill="#fff5e0"/><rect x="468.2" y="330" width="63.7" height="190" rx="8" fill="#fff5e0"/><rect x="534.8" y="330" width="63.7" height="190" rx="8" fill="#fff5e0"/><rect x="46.7" y="322" width="40" height="112" rx="6" fill="#2a0a14"/><rect x="113.3" y="322" width="40" height="112" rx="6" fill="#2a0a14"/><rect x="246.7" y="322" width="40" height="112" rx="6" fill="#2a0a14"/><rect x="313.3" y="322" width="40" height="112" rx="6" fill="#2a0a14"/><rect x="380.0" y="322" width="40" height="112" rx="6" fill="#2a0a14"/><rect x="513.3" y="322" width="40" height="112" rx="6" fill="#2a0a14"/></svg></section>
+
+<section class="wrap sec"><h2>Two ways to play</h2><div class="ways">
+<a class="way" href="#songs" data-go="songs"><img src="img/falling.jpg" alt="Notes falling towards a piano keyboard, with a bird on the next one" width="1180" height="740"><div><h3>Falling notes</h3><p>Nursery songs and carols drop towards the keys. The song can wait for each note, keep a steady beat, or play itself first.</p><span class="meter"><i id="meter-songs"></i></span><small id="score-songs"></small></div></a>
+<a class="way r" href="#reading" data-go="reading"><img src="img/reading.jpg" alt="Large notes on a treble staff above a piano keyboard" width="1180" height="740"><div><h3>Read music</h3><p>Crotchets, minims and semibreves in treble and bass clef. It moves on only when the right key is played.</p><span class="meter"><i id="meter-reading"></i></span><small id="score-reading"></small></div></a>
+</div></section>
+
+<section class="wrap sec"><h2>How it works</h2><ol class="steps">
+<li><svg viewBox="0 0 92 92" aria-hidden="true"><path d="M6 60h80v24H6z" fill="#a01735"/><path d="M12 66h68v18H12z" fill="#fff5e0"/><path d="M26 66v18M40 66v18M54 66v18M68 66v18" stroke="#2a0a14" stroke-width="2"/><path d="M22 66h8v9h-8zM36 66h8v9h-8zM64 66h8v9h-8z" fill="#2a0a14"/><rect x="20" y="10" width="52" height="42" rx="6" fill="#2a0a14"/><rect x="25" y="15" width="42" height="32" rx="2" fill="#ffcb3d"/><path d="M14 58h64" stroke="#e9b44c" stroke-width="5" stroke-linecap="round"/></svg><h3>Put it on the music stand</h3><p>A tablet works best, where your child can see it and it can hear the piano.</p></li>
+<li><svg viewBox="0 0 92 92" aria-hidden="true"><rect x="32" y="8" width="28" height="46" rx="14" fill="#13756d"/><path d="M20 42a26 26 0 0 0 52 0M46 68v14M32 84h28" fill="none" stroke="#2a0a14" stroke-width="6" stroke-linecap="round"/><path d="M40 22h12M40 32h12" stroke="#8ff0e4" stroke-width="4" stroke-linecap="round"/></svg><h3>Press Play and allow the mic</h3><p>No piano nearby? The keys on the screen work too.</p></li>
+<li><svg viewBox="0 0 92 92" aria-hidden="true"><path d="M26 50h40v20L46 88 26 70z" fill="#ffcb3d" stroke="#2a0a14" stroke-width="4" stroke-linejoin="round"/><g data-bird="teal" transform="translate(20 2) scale(1.08)"></g></svg><h3>Follow the bird</h3><p>It perches on the next note. A wrong note just says “Higher” or “Lower”, then they try again.</p></li>
+</ol></section>
+
+<section class="band"><div class="wrap sec"><h2>For grown-ups</h2><dl class="feats">
+<div><dt>Set up for each child</dt><dd>Their name, their own colour of bird and a starting level. Brothers and sisters keep separate stars.</dd></div>
+<div><dt>Life-size keys</dt><dd>Match the screen to your own piano, so the keys are as wide as the real ones.</dd></div>
+<div><dt>Stays on this device</dt><dd>Sound is checked as it is played and never recorded or sent. There are no accounts and no adverts.</dd></div>
+<div><dt>Gentle by design</dt><dd>Nobody loses. Finishing always earns a star, and help appears when a child is stuck.</dd></div>
+<div><dt>Notes to practise</dt><dd>After each song, see which notes were tricky.</dd></div>
+<div><dt>Add your own songs</dt><dd>Type in the tune from this week’s lesson, one note at a time.</dd></div>
+</dl><button class="btn ghost" id="openSet2">Open settings</button></div></section>
+<footer class="wrap"><span>© 2026 Jasper Ang. All rights reserved.</span><span>Songs are traditional or out of copyright. Typefaces: Fredoka, Nunito and Bravura, under the SIL Open Font License.</span></footer>
+</div>
+
+<!-- Falling notes: ids start with s- -->
+<div id="s-app" class="app" hidden>
+<aside><header><p id="s-hi" class="hi"></p></header><div id="s-list" class="list" aria-label="Songs"></div>
+<div class="foot"><button id="s-addSong" class="addSong btn ghost">Add a song</button></div></aside>
+<main id="s-stage" class="stage"><canvas id="s-cv" class="cv" role="img" aria-label="Notes falling towards a piano keyboard"></canvas>
+<div id="s-hud" class="hud" hidden><button id="s-pause" class="pause">Stop</button><div class="track"><div id="s-bar" class="bar"></div></div><div id="s-ear" class="ear"><div id="s-lvl" class="lvl"><i></i></div><span id="s-earT" class="earT"></span></div></div>
+<section id="s-plaque" class="plaque" aria-live="polite">
+<div id="s-pick" class="pick"><h2 id="s-ttl" class="ttl"></h2><p id="s-where" class="where"></p>
+<div class="seg mode" id="s-mode"><button data-v="wait">Wait for me</button><button data-v="time">With the beat</button><button data-v="watch">Show me</button></div>
+<div class="seg speed" id="s-speed" aria-label="Speed"><button data-v="0.5">Slow</button><button data-v="0.75">Medium</button><button data-v="1">Fast</button></div>
+<button class="go play" id="s-play">Play</button>
+<div class="note micNote" id="s-micNote" hidden><span id="s-micWhy" class="micWhy"></span><br><button id="s-tapPlay" class="tapPlay">Play with the screen keys</button></div></div>
+<div id="s-paused" class="paused" hidden><h2>Having a rest</h2><div class="acts"><button class="go resume" id="s-resume">Carry on</button><button id="s-again1" class="again1">Start again</button><button id="s-quit1" class="quit1">Songs</button></div></div>
+<div id="s-done" class="done" hidden><div class="big stars" id="s-stars" role="img"></div><h2 id="s-yay" class="yay"></h2><p id="s-sum" class="sum"></p><div class="acts"><button class="go again2" id="s-again2">Again!</button><button id="s-quit2" class="quit2">Songs</button></div>
+<details><summary>For grown-ups</summary><p id="s-more" class="more"></p><button id="s-fixLag" class="fixLag" hidden></button></details></div>
+</section></main></div>
+<!-- Read music: ids start with r- -->
+<div id="r-app" class="app" hidden>
+<aside><header><p id="r-hi" class="hi"></p></header><div id="r-list" class="list" aria-label="Levels"></div>
+</aside>
+<main id="r-stage" class="stage"><canvas id="r-cv" class="cv" role="img" aria-label="Music notes on a staff above a piano keyboard"></canvas>
+<div id="r-hud" class="hud" hidden><button id="r-pause" class="pause">Stop</button><b id="r-len" class="len"></b><div class="track"><div id="r-bar" class="bar"></div></div><div id="r-ear" class="ear"><div id="r-lvl" class="lvl"><i></i></div><span>I’m listening</span></div><button id="r-help" class="help">Help me</button></div>
+<section id="r-plaque" class="plaque" aria-live="polite">
+<div id="r-pick" class="pick"><h2 id="r-ttl" class="ttl"></h2><p id="r-where" class="where"></p><div id="r-learn" class="learn"></div>
+<div id="r-hand" class="seg hand"><button data-v="treble">Right hand</button><button data-v="bass">Left hand</button></div>
+<div id="r-mix" class="mix"><div class="seg mClef" id="r-mClef"><button data-v="treble">Treble</button><button data-v="bass">Bass</button><button data-v="both">Both</button></div>
+<div class="seg mN" id="r-mN" aria-label="How many different notes"><button data-v="3">3 notes</button><button data-v="5">5 notes</button><button data-v="8">8 notes</button><button data-v="11">All</button></div>
+<div class="seg mLen" id="r-mLen" aria-label="Note lengths"><button data-v="1">Crotchets</button><button data-v="2">Minims</button><button data-v="4">Semibreves</button></div></div>
+<button class="go play" id="r-play">Play</button>
+<div class="note micNote" id="r-micNote" hidden><span id="r-micWhy" class="micWhy"></span><br><button id="r-tapPlay" class="tapPlay">Play with the screen keys</button></div></div>
+<div id="r-paused" class="paused" hidden><h2>Having a rest</h2><div class="acts"><button class="go resume" id="r-resume">Carry on</button><button id="r-again1" class="again1">Start again</button><button id="r-quit1" class="quit1">Levels</button></div></div>
+<div id="r-done" class="done" hidden><div class="big stars" id="r-stars" role="img"></div><h2 id="r-yay" class="yay"></h2><p id="r-sum" class="sum"></p><div class="acts"><button class="go nextL" id="r-nextL">Next level</button><button id="r-again2" class="again2">Again!</button><button id="r-quit2" class="quit2">Levels</button></div>
+<details><summary>For grown-ups</summary><p id="r-more" class="more"></p></details></div>
+</section></main></div>
+<dialog id="set" aria-labelledby="setH">
+  <h2 id="setH">For grown-ups</h2>
+  <button id="micBtn" class="btn ghost">Turn on mic</button>
+  <div id="heardBox"><b id="heard">–</b><span id="heardSay"></span></div>
+  <p>Sound is checked on this device while playing. Nothing is recorded or sent.</p>
+  <p>Letter names, octaves and help are set for <b id="setWho"></b>. The rest is for this device. <button type="button" id="setPlayers" class="link">Change player</button></p>
+  <label for="mm">Key size</label>
+  <div id="sample">1 key</div>
+  <input type="range" id="mm" min="3" max="8" step="0.02">
+  <p>Hold the screen against a white key on your piano and slide until the sample is exactly as wide.</p>
+  <label class="chk"><input type="checkbox" id="names">Show letter names on the keys</label>
+  <label class="chk"><input type="checkbox" id="anyOct">Accept the right note in any octave</label>
+  <label for="hint">In Read music, show which key to press</label><select id="hint"><option value="always">Always</option><option value="soon">After a few seconds, or two wrong notes</option><option value="ask">Only when “Help me” is tapped</option></select>
+  <label for="lag">Mic delay: <span id="lagV"></span> ms</label><input type="range" id="lag" min="0" max="250" step="5"><p>Only used in Falling notes, “With the beat”. Raise it if well-timed notes score low. Yellow notes fall between beats.</p>
+  <div class="acts"><button class="go" data-close>Done</button></div>
+</dialog>
+
+<dialog id="ed" aria-labelledby="edH">
+  <h2 id="edH">Add a song</h2>
+  <label for="edName">Name</label><input id="edName" maxlength="40" placeholder="My tune">
+  <div class="two"><div><label for="edBpm">Beats per minute</label><input id="edBpm" type="number" inputmode="numeric" min="30" max="240" value="90"></div>
+  <div><label for="edBar">Beats in a bar</label><select id="edBar"><option>2</option><option>3</option><option selected>4</option><option>6</option></select></div></div>
+  <label for="edTxt">Notes</label>
+  <textarea id="edTxt" rows="6" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="C4 D4 E4:2 F#4:.5 r:.5 G4"></textarea>
+  <p>Write a letter and octave (middle C is C4). Add a colon for length in beats, such as E4:2. Use # for sharps, b for flats and r for a rest. One note at a time, from E2 to C7.</p>
+  <p id="edErr" class="err" role="alert"></p>
+  <div class="acts"><button class="go" id="edSave">Save song</button><button id="edDel" hidden>Delete song</button><button data-close>Cancel</button></div>
+</dialog>
+
+<dialog id="pls" aria-labelledby="plsH"><h2 id="plsH">Who’s playing?</h2><div id="plList"></div><div class="acts"><button id="plAdd">Add a player</button><button class="go" data-close>Done</button></div></dialog>
+<dialog id="pf" aria-labelledby="pfH"><form id="pfForm" novalidate><h2 id="pfH">New player</h2>
+<label for="pfName">First name</label><input id="pfName" maxlength="20" autocomplete="off">
+<fieldset><legend>Choose a bird</legend><div id="pfBirds"></div></fieldset>
+<fieldset id="pfStarts"><legend>Where are they up to?</legend><div id="pfStart"></div></fieldset>
+<p id="pfErr" class="err" role="alert"></p>
+<div class="acts"><button class="go">Save</button><button type="button" id="pfDel">Remove player</button><button type="button" data-close>Cancel</button></div></form></dialog>
+
+<script src="js/listener.js"></script>
+<script src="js/core.js"></script>
+<script src="js/falling.js"></script>
+<script src="js/reading.js"></script>
+<script src="js/app.js"></script>
+<div id="ja-copyright" style="position:fixed;right:8px;bottom:6px;z-index:2147483647;font:11px/1.2 system-ui,-apple-system,sans-serif;color:#555;background:rgba(255,255,255,.75);padding:2px 6px;border-radius:6px;pointer-events:none;">© 2026 Jasper Ang</div>
+</body>
+</html>

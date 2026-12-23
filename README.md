@@ -1,0 +1,55 @@
+# Piano Perch
+
+**Play the note, land the bird.** A piano game for young beginners, aged about 5 to 8. It listens while a child plays a real piano, and waits for every right note.
+
+![Three little birds perched on music notes above piano keys](img/share.png)
+
+- **Falling notes:** 24 songs and warm-ups drop towards the keys, from three-note tunes to carols. The song can wait for each note, keep a steady beat, or play itself first
+- **Read music:** 8 levels and 7 tunes in treble and bass clef, with crotchets, minims and semibreves
+- **Hears a real piano** through the microphone, and the keys on the screen work too
+- **Life-size keys** that can be matched to your own piano
+- **Made for each child:** their name, their own colour of bird and a starting level. Siblings keep separate stars on one device
+- **Add your own songs** by typing the notes
+- No sign-up, no ads, no tracking. Sound is checked on the device and never recorded or sent
+
+## Use it
+
+Open the site, type your child's name, choose a bird and press **Play**. Allow the microphone when asked.
+On an iPad, stand it on the music stand and use Safari. Tap **Share**, then **Add to Home Screen**, to open it like an app.
+
+To match the keys to your piano, open settings (top right) and move **Key size** until the sample is as wide as a real white key.
+
+## Host it on GitHub Pages
+
+1. In this repository go to **Settings → Pages**.
+2. Under *Build and deployment*, choose **Deploy from a branch**, branch `main`, folder `/ (root)`, then **Save**.
+3. After a minute the site is live at `https://<your-username>.github.io/<repository-name>/`.
+
+No build step is needed. The microphone only works on a secure (`https://`) address, which GitHub Pages provides.
+
+## Good to know
+
+- It follows one note at a time, so not chords or two hands together yet.
+- It checks which key is played, not how long it is held.
+- Loud singing on the right note can count as playing it.
+- Names, stars and songs are kept in the browser on that device. They don't move between devices, and clearing the browser's website data removes them.
+
+## Project layout
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | Home page, the two games and the dialogs |
+| `css/app.css` | All styles |
+| `js/listener.js` | Turns microphone sound into piano notes |
+| `js/core.js` | Players, saving, sound, microphone, keyboard and the bird |
+| `js/falling.js` | Falling notes, and its songs |
+| `js/reading.js` | Read music, and its levels and tunes |
+| `js/app.js` | Home page, navigation, player and settings dialogs |
+| `fonts/` | Fredoka and Nunito, with the licences for these and for Bravura |
+| `img/` | Icons and pictures |
+
+## Copyright
+
+© 2026 Jasper Ang. All rights reserved.
+The code, artwork and levels are original works. Please don't copy, redistribute or sell them without permission.
+The songs are traditional or out of copyright. The typefaces Fredoka and Nunito, and the music symbols from Bravura, are used under the SIL Open Font License 1.1 (see `fonts/`).
