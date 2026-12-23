@@ -11,6 +11,7 @@ const whiteOf = m => Math.floor(m / 12) * 7 + DEG[m % 12] + (flats && isBlack(m)
 function giveFingers(notes, fixed) {
   const top = Math.max(...notes.map(n => n.m)), both = notes.some(n => n.clef ? n.clef === 'treble' : n.m >= 60) && notes.some(n => n.clef ? n.clef === 'bass' : n.m < 60);
   for (const n of notes) n.side = n.clef ? (n.clef === 'bass' ? 'L' : 'R') : n.m >= 60 ? 'R' : 'L';     // below middle C is for the left hand
+  notes.black = {}; for (const n of notes) if (isBlack(n.m)) notes.black[whiteOf(n.m)] = n.m; for (const n of notes) if (!isBlack(n.m)) delete notes.black[whiteOf(n.m)]; // letters this song only plays as black keys
   for (const side of ['R', 'L']) {
     const mine = notes.filter(n => n.side === side), runs = []; if (!mine.length) continue;
     for (const n of mine) { const r = runs.at(-1); if (r && r[0].m === n.m) r.push(n); else runs.push([n]) }
@@ -21,10 +22,10 @@ function giveFingers(notes, fixed) {
     for (const r of runs) {
       const w = whiteOf(r[0].m), now = new Map(), last = back.length && runs[back.length - 1].at(-1), rest = last && last.d > r[0].d * 1.5 ? .5 : 1;
       for (let f = 1; f <= 5; f++) {
-        const t = side === 'R' ? w - f + 1 : w + f - 1; if (only !== null && t !== only) continue; let cost = Infinity, from = null;
+        const t = side === 'R' ? w - f + 1 : w + f - 1; if (only !== null && t !== only) continue; const short = isBlack(r[0].m) ? (f === 1 ? 1.2 : f === 5 ? .4 : 0) : 0; /* black keys are for the longer fingers */ let cost = Infinity, from = null;
         if (!prev) cost = (liked(t) ? 0 : .3) + .05 * Math.abs(t - edge);
         else for (const [pt, p] of prev) { const d = Math.abs(t - pt), up = (w - p.w) * (side === 'R' ? 1 : -1) * (f - p.f), c = p.cost + ((d ? .35 + .12 * d : 0) + (d > 2 ? .8 : up <= 0 ? .9 : 0)) * rest; /* no jumps, sliding or crossing over, unless a long note gives time to move */ if (c < cost) { cost = c; from = pt } }
-        now.set(t, { cost, from, f, w });
+        now.set(t, { cost: cost + short, from, f, w });
       }
       if (!now.size) return giveFingers(notes);
       back.push(now); prev = now;
@@ -34,10 +35,10 @@ function giveFingers(notes, fixed) {
   }
   return notes;
 }
-const reach = (side, thumb) => [1, 2, 3, 4, 5].map(f => ({ f, side, m: keyOf(side === 'R' ? thumb + f - 1 : thumb - f + 1) }));
+const reach = (side, thumb, black = {}) => [1, 2, 3, 4, 5].map(f => { const w = side === 'R' ? thumb + f - 1 : thumb - f + 1; return { f, side, m: (f > 1 && black[w]) || keyOf(w) } });
 // Which finger rests on which key when note i is due: {midi: {f, side}}.
 function fingersAt(notes, i) {
-  const out = {}; for (const side of ['L', 'R']) { let n = null; for (let k = Math.min(i, notes.length - 1); k >= 0 && !n; k--) if (notes[k].side === side) n = notes[k]; n ||= notes.find(x => x.side === side); if (n?.thumb !== undefined) for (const x of reach(side, n.thumb)) out[x.m] ||= x } return out;
+  const out = {}; for (const side of ['L', 'R']) { let n = null; for (let k = Math.min(i, notes.length - 1); k >= 0 && !n; k--) if (notes[k].side === side) n = notes[k]; n ||= notes.find(x => x.side === side); if (n?.thumb !== undefined) for (const x of reach(side, n.thumb, notes.black)) out[x.m] ||= x } return out;
 }
 // Words for a real change of place, or '' if the hand stays about where it is.
 function moveCue(notes, i) { const n = notes[i]; if (!n?.f) return ''; for (let k = i - 1; k >= 0; k--) if (notes[k].side === n.side) return Math.abs(n.thumb - notes[k].thumb) >= 3 ? (n.thumb > notes[k].thumb ? 'Move hand ▶' : '◀ Move hand') : ''; return '' }
@@ -47,7 +48,7 @@ function fingerBadge(g, x, y, r, f, side) { g.beginPath(); g.arc(x, y, r, 0, 7);
 const Hands = { open: false, places: [], order: [], i: 0, ok: {}, flash: {}, done: null };
 {
 const cv = $('hdCv'), g = cv.getContext('2d'); let W = 0, H = 0, K = null, top = 0, since = 0;
-function size() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!r.width || !Hands.places.length) return; W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); const ms = Hands.places.flatMap(p => reach(p.side, p.thumb).map(x => x.m)); K = keyboard(Math.min(...ms), Math.max(...ms), W, H, me.mm); K.h = Math.min(H * .5, 150 * K.ww / 23.5); top = 6 }
+function size() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!r.width || !Hands.places.length) return; W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); const ms = Hands.places.flatMap(p => reach(p.side, p.thumb, p.black).map(x => x.m)); K = keyboard(Math.min(...ms), Math.max(...ms), W, H, me.mm); K.h = Math.min(H * .5, 150 * K.ww / 23.5); top = 6 }
 const spot = m => m === 60 ? 'middle C' : m < 60 ? 'the low ' + letter(m) : letter(m);
 function words() {
   const p = Hands.order[Hands.i]; if (!p) { $('hdSay').textContent = 'Hands ready!'; $('hdTip').textContent = 'Here we go.'; return }
@@ -56,9 +57,9 @@ function words() {
   $('hdTip').textContent = first ? 'Curve your fingers, as if you’re holding a little ball. Then press the yellow key.' : 'That’s finger ' + p.f + '. Press the yellow key.';
 }
 Hands.show = (name, notes, done) => {
-  const places = []; for (const n of notes) if (n.f && !places.some(p => p.side === n.side)) places.push({ side: n.side, thumb: n.thumb });
+  const places = []; for (const n of notes) if (n.f && !places.some(p => p.side === n.side)) places.push({ side: n.side, thumb: n.thumb, black: notes.black });
   if (!places.length || !me.hands) return done();
-  Object.assign(Hands, { open: true, places, order: places.flatMap(p => reach(p.side, p.thumb)), i: 0, ok: {}, flash: {}, done, end: 0 }); since = performance.now();
+  Object.assign(Hands, { open: true, places, order: places.flatMap(p => reach(p.side, p.thumb, p.black)), i: 0, ok: {}, flash: {}, done, end: 0 }); since = performance.now();
   $('hdName').textContent = name; $('hands').hidden = false; $('hands').style.setProperty('--main', tab === 'reading' ? '#13756d' : '#a01735'); if (mic.ear) { mic.ear.lo = 40; mic.ear.hi = 96 } size(); words(); awake(true); $('hdGo').focus({ preventScroll: true });
 };
 Hands.close = go => { if (!Hands.open) return; Hands.open = false; liftAll(); $('hands').hidden = true; awake(false); if (go) Hands.done() };
@@ -69,7 +70,7 @@ Hands.strike = (m, from, n) => {
 };
 // A soft glove seen from above: fingertips on the keys, palm below them. Mirror-image for the left hand.
 function hand(p, now) {
-  const u = K.ww, dir = p.side === 'R' ? 1 : -1, ky = top, tips = reach(p.side, p.thumb).map(x => { const k = K.at[x.m], wait = Hands.order[Hands.i], lift = wait && wait.side === p.side && wait.f === x.f && !calm ? Math.sin(now / 200) * 4 : 0; return { ...x, x: k.x, y: ky + K.h * [0, .97, .8, .74, .79, .9][x.f] - (Hands.ok[p.side + x.f] ? 0 : 4) + lift } });
+  const u = K.ww, dir = p.side === 'R' ? 1 : -1, ky = top, tips = reach(p.side, p.thumb, p.black).map(x => { const k = K.at[x.m], wait = Hands.order[Hands.i], lift = wait && wait.side === p.side && wait.f === x.f && !calm ? Math.sin(now / 200) * 4 : 0; return { ...x, x: k.x, y: ky + K.h * (k.k ? .52 : [0, .97, .8, .74, .79, .9][x.f]) - (Hands.ok[p.side + x.f] ? 0 : 4) + lift } });
   const mid = tips[2].x + dir * u * .12, palmY = ky + K.h + u * 1.15, base = f => [mid + dir * (f - 3) * u * .52, palmY - u * (f === 1 ? -.2 : .32)];
   const shape = (grow, c) => {
     g.strokeStyle = g.fillStyle = c; g.lineCap = g.lineJoin = 'round';
@@ -91,6 +92,7 @@ Hands.frame = now => {
   g.fillStyle = c; g.fillRect(0, top + K.h, W, H); g.fillStyle = '#e9b44c'; g.fillRect(0, 0, W, 6);
   // letters go high on the keys, clear of the fingers
   g.textAlign = 'center'; g.textBaseline = 'middle'; const used = new Set(Hands.order.map(o => o.m));
+  for (const k of K.keys) if (k.k && used.has(k.m)) { g.fillStyle = Hands.order[Hands.i]?.m === k.m ? INK : IVORY; g.font = '800 ' + clamp(K.ww * .22, 12, 24) + 'px Nunito,system-ui,sans-serif'; g.fillText(letter(k.m), k.x, top + K.h * .3) }
   for (const k of K.keys) if (!k.k) { g.fillStyle = used.has(k.m) ? INK : '#b49c96'; g.font = '800 ' + clamp(K.ww * .26, 13, 28) + 'px Nunito,system-ui,sans-serif'; const gap = keyGap(k); g.fillText(letter(k.m), gap, top + K.h * .3) }
   for (const p of Hands.places) hand(p, now);
 };

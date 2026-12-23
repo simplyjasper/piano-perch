@@ -25,6 +25,7 @@ const A = [
   { id: 'march', name: 'Marching Feet', pic: 'shoe', abc: 1, say: 'Left hand first, then right hand. Five fingers, C to G.', turns: [['bass', 'C E G E F D G2 C E G E D F E2'], ['treble', 'G E C E F F D2 G E C E D G C2']] },
   { id: 'echo', name: 'Echo Mountain', pic: 'hill', abc: 1, say: 'Right hand calls, left hand echoes. Five fingers, C to G.', turns: [['treble', 'E G E2'], ['bass', 'E G E2'], ['treble', 'D F D2'], ['bass', 'D F D2'], ['treble', 'C E G F'], ['bass', 'C E G F'], ['treble', 'E D C2'], ['bass', 'E D C2']] },
   { id: 'clair', name: 'Au clair de la lune', pic: 'moon', tune: 'C C C D E2 D2 C E D D C4 C C C D E2 D2 C E D D C4' },
+  { id: 'canon', name: 'Canon, easy', pic: 'leaf', abc: 1, say: 'By Pachelbel. Right hand starts, left hand takes over.', turns: [['treble', 'E2 D2 C2'], ['bass', 'B2 A2 G2 A2 B2'], ['treble', 'C2'], ['bass', 'B2 A2 G2 F2 E2 F2 G2'], ['treble', 'C4']] },
   { id: 'twinkle', name: 'Twinkle, Twinkle', pic: 'star', tune: 'C C G G A A G2 F F E E D D C2 G G F F E E D2 G G F F E E D2 C C G G A A G2 F F E E D D C2' },
   { id: 'lightly', name: 'Lightly Row', pic: 'boat', tune: 'G E E2 F D D2 C D E F G G G2 G E E2 F D D2 C E G G C4 D D D D D E F2 E E E E E F G2 G E E2 F D D2 C E G G C4' },
   { id: 'mac', name: 'Old MacDonald', pic: 'barn', tune: 'F F F C D D C2 A A G G F4 F F F C D D C2 A A G G F4' },

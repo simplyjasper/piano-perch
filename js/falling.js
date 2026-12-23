@@ -22,6 +22,7 @@ const BUILT = [
   { id: 'drill', name: 'Surprise notes', pic: 'gift', bpm: 70, bar: 4, txt: '' },
   { g: 'Next', id: 'lightly', name: 'Lightly Row', pic: 'boat', bpm: 104, bar: 4, txt: 'G4 E4 E4:2 F4 D4 D4:2 C4 D4 E4 F4 G4 G4 G4:2 G4 E4 E4:2 F4 D4 D4:2 C4 E4 G4 G4 C4:4 D4 D4 D4 D4 D4 E4 F4:2 E4 E4 E4 E4 E4 F4 G4:2 G4 E4 E4:2 F4 D4 D4:2 C4 E4 G4 G4 C4:4' },
   { id: 'clair', name: 'Au clair de la lune', pic: 'moon', bpm: 100, bar: 4, txt: auP + auP },
+  { id: 'canon', name: 'Canon, easy', pic: 'leaf', bpm: 100, bar: 4, say: 'By Pachelbel. Right hand starts, left hand takes over. All white keys.', txt: 'E4:2 D4:2 C4:2 B3:2 A3:2 G3:2 A3:2 B3:2 C4:2 B3:2 A3:2 G3:2 F3:2 E3:2 F3:2 G3:2 C4:4' },
   { id: 'mac', name: 'Old MacDonald', pic: 'barn', bpm: 112, bar: 4, txt: 'F4 F4 F4 C4 D4 D4 C4:2 A4 A4 G4 G4 F4:4 F4 F4 F4 C4 D4 D4 C4:2 A4 A4 G4 G4 F4:4' },
   { id: 'oldman', name: 'This Old Man', pic: 'dog', bpm: 104, bar: 4, txt: 'G4 E4 G4:2 G4 E4 G4:2 A4 G4 F4 E4 D4 E4 F4 E4:.5 F4:.5 G4 C4 C4:.5 C4:.5 C4 C4:.5 D4:.5 E4:.5 F4:.5 G4:2 G4 D4 D4 F4 E4 D4 C4:2' },
   { id: 'twinkle', name: 'Twinkle, Twinkle', pic: 'star', bpm: 96, bar: 4, txt: 'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2' },
@@ -35,7 +36,8 @@ const BUILT = [
   { id: 'wen', name: 'Good King Wenceslas', pic: 'crown', bpm: 116, bar: 4, txt: 'C4 C4 C4 D4 C4 C4 G3:2 A3 G3 A3 B3 C4:2 C4:2 C4 C4 C4 D4 C4 C4 G3:2 A3 G3 A3 B3 C4:2 C4:2 G4 F4 E4 D4 E4 D4 C4:2 A3 G3 A3 B3 C4:2 C4:2 G3 G3 A3 B3 C4 C4 D4:2 G4 F4 E4 D4 C4:2 F4:2 C4:4' },
   { id: 'wish', name: 'We Wish You a Merry Christmas', pic: 'tree', bpm: 116, bar: 3, pick: 1, txt: 'C4 F4 F4:.5 G4:.5 F4:.5 E4:.5 D4 D4 D4 G4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 C4 A4 A4:.5 Bb4:.5 A4:.5 G4:.5 F4 D4 C4:.5 C4:.5 D4 G4 E4 F4:2' },
   { id: 'silent', name: 'Silent Night', pic: 'moon', bpm: 84, bar: 3, txt: sn + sn + 'D5:2 D5 B4:3 C5:2 C5 G4:3 ' + sn2 + sn2 + 'D5:2 D5 F5:1.5 D5:.5 B4 C5:3 E5:3 C5 G4 E4 G4:1.5 F4:.5 D4 C4:3' },
-  { g: 'For when you’re bigger', id: 'minuet', free: 1, name: 'Minuet in G', pic: 'note', bpm: 104, bar: 3, txt: mi + 'F#4 G4:.5 A4:.5 B4:.5 G4:.5 A4:3 ' + mi + 'A4 B4:.5 A4:.5 G4:.5 F#4:.5 G4:3' },
+  { g: 'For when you’re bigger', id: 'canond', name: 'Canon in D', pic: 'leaf', bpm: 100, bar: 4, say: 'By Pachelbel, in its own key. Starts on a black key, F♯.', txt: 'F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5:2 C#5:2 B4:2 A4:2 G4:2 F#4:2 G4:2 E4:2 F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5:2 C#5:2 B4:2 A4:2 G4:2 F#4:2 G4:2 E4:2 D4:4' },
+  { id: 'minuet', free: 1, name: 'Minuet in G', pic: 'note', bpm: 104, bar: 3, txt: mi + 'F#4 G4:.5 A4:.5 B4:.5 G4:.5 A4:3 ' + mi + 'A4 B4:.5 A4:.5 G4:.5 F#4:.5 G4:3' },
   { id: 'elise', free: 1, name: 'Für Elise', pic: 'note', bpm: 112, bar: 3, pick: 1, txt: elA + el + 'C5:.5 B4:.5 A4:3' }
 ];
 function drill() { let i = 2, s = []; for (let k = 0; k < 16; k++) { let j; do j = clamp(i + Math.floor(Math.random() * 5) - 2, 0, 4); while (j === i); i = j; s.push('CDEFG'[i] + '4') } return s.join(' ') }

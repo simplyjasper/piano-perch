@@ -110,7 +110,7 @@ function drawKeys(g, K, W, H, now, flash, want, names, fingers) { // fingers: {m
     const y = ky + (on ? 4 : 0); g.beginPath(); if (g.roundRect) g.roundRect(k.x - k.w / 2 + 1, y, k.w - 2, h, [0, 0, 6, 6]); else g.rect(k.x - k.w / 2 + 1, y, k.w - 2, h); g.fill();
     if (k.k) { g.strokeStyle = '#7a3a4b'; g.lineWidth = 1.5; g.stroke() }
     if (names && (!k.k || w || on)) { g.fillStyle = k.k && !w && !on ? IVORY : INK; g.font = '800 ' + clamp(k.w * .28, 13, 34) + 'px Nunito,system-ui,sans-serif'; g.fillText(letter(k.m), k.x, ky + h - (k.k ? 24 : 48)); if (k.m === 60 && K.ww > 60) { g.font = '800 14px Nunito,system-ui,sans-serif'; g.fillText('middle C', k.x, ky + h - 18) } }
-    const p = !k.k && fingers?.[k.m]; if (p && K.ww > 40) { const r = clamp(K.ww * .13, 8, 15); fingerBadge(g, names ? k.x + k.w / 2 - r - 5 : k.x, ky + h - 48, r, p.f, p.side) }
+    const p = fingers?.[k.m]; if (p && K.ww > 40) { const r = clamp(K.ww * .13, 8, 15); fingerBadge(g, names && !k.k ? k.x + k.w / 2 - r - 5 : k.x, k.k ? ky + h * .55 : ky + h - 48, r, p.f, p.side) }
   }
 }
 function keyAt(K, H, x, y) { const ky = H - K.h; if (y < ky) return null; return K.keys.find(k => k.k && y < ky + K.h * .63 && Math.abs(x - k.x) < k.w / 2) || K.keys.find(k => !k.k && Math.abs(x - k.x) <= k.w / 2) || null }
