@@ -14,6 +14,9 @@ const BUILT = [
   { id: 'rain', name: 'Rain, Rain, Go Away', pic: 'rain', bpm: 90, bar: 4, txt: 'G4:2 E4:2 G4 G4 E4:2 G4 G4 E4 A4 G4 G4 E4:2 G4:2 E4:2 G4 G4 E4:2 G4 G4 E4 A4 G4 G4 E4:2' },
   { id: 'buns', name: 'Hot Cross Buns', pic: 'bun', bpm: 90, bar: 4, txt: 'E4 D4 C4:2 E4 D4 C4:2 C4:.5 C4:.5 C4:.5 C4:.5 D4:.5 D4:.5 D4:.5 D4:.5 E4 D4 C4:2' },
   { id: 'mary', name: 'Mary Had a Little Lamb', pic: 'lamb', bpm: 100, bar: 4, txt: 'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4' },
+  { id: 'pets', name: 'Mary’s Lamb, two hands', pic: 'lamb', bpm: 100, bar: 4, say: 'Left hand first, then right hand. Fingers 2, 3 and 4.', txt: 'E3 D3 C3 D3 E3 E3 E3:2 D3 D3 D3:2 E3 E3 E3:2 E4 D4 C4 D4 E4 E4 E4:2 D4 D4 E4 D4 C4:2 C4:2 E3 D3 C3 D3 E3 E3 E3:2 D3 D3 D3:2 E3 E3 E3:2 E4 D4 C4 D4 E4 E4 E4:2 D4 D4 E4 D4 C4:2 C4:2' },
+  { id: 'march', name: 'Marching Feet', pic: 'shoe', bpm: 100, bar: 4, say: 'Left hand first, then right hand. Five fingers, C to G.', txt: 'C3 E3 G3 E3 F3 D3 G3:2 C3 E3 G3 E3 D3 F3 E3:2 G4 E4 C4 E4 F4 F4 D4:2 G4 E4 C4 E4 D4 G4 C4:2' },
+  { id: 'echo', name: 'Echo Mountain', pic: 'hill', bpm: 90, bar: 4, say: 'Right hand calls, left hand echoes. Five fingers, C to G.', txt: 'E4 G4 E4:2 E3 G3 E3:2 D4 F4 D4:2 D3 F3 D3:2 C4 E4 G4 F4 C3 E3 G3 F3 E4 D4 C4:2 E3 D3 C3:2' },
   { id: 'rhody', name: 'Go Tell Aunt Rhody', pic: 'goose', bpm: 120, bar: 4, txt: 'E4:2 E4 D4 C4:2 C4:2 D4:2 D4:2 F4:2 E4 D4 G4:2 G4 F4 E4:2 E4:2 D4 C4 D4 E4 C4:4' },
   { id: 'five', name: 'Five-finger walk', pic: 'shoe', bpm: 80, bar: 4, txt: 'C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 C4:4 C4 E4 D4 F4 E4 G4 F4 D4 C4 E4 G4 E4 C4:4' },
   { id: 'drill', name: 'Surprise notes', pic: 'gift', bpm: 70, bar: 4, txt: '' },
@@ -92,7 +95,7 @@ function strike(m, at, from, n) {
   const when = from === 'mic' ? n.at : performance.now();
   if (G.state !== 'run' || (G.mode === 'watch') !== (from === 'demo') || twin(m, from, when)) return;
   let hit = null;
-  if (G.mode === 'wait') { const q = S.notes[G.i]; if (!q || q.t - G.T > .45) return; if (same(q.m, m)) hit = q; else { if (from === 'mic' && !n.sure) return; q.bad = true; G.wrong++; G.flash[m].ok = false; say(q.m > m ? 'Higher ▶' : '◀ Lower', true); return } }
+  if (G.mode === 'wait') { const q = S.notes[G.i]; if (!q || G.T < -.45) return; if (same(q.m, m)) { hit = q; G.T = Math.max(G.T, q.t) } /* playing ahead is fine: the song catches up */ else { if (from === 'mic' && !n.sure || q.t - G.T > .45) return; q.bad = true; G.wrong++; G.flash[m].ok = false; say(q.m > m ? 'Higher ▶' : '◀ Lower', true); return } }
   else {
     let near = null;
     for (const q of S.notes) { if (q.r || Math.abs(q.t - at) > REACH) continue; near = q; if (same(q.m, m) && (!hit || Math.abs(q.t - at) < Math.abs(hit.t - at))) hit = q }
@@ -176,7 +179,7 @@ function tick(hi) { const c = audio(), t = c.currentTime, o = c.createOscillator
 /* ---------- controls ---------- */
 function list() { $('hi').textContent = me.who ? 'Hi ' + me.who + '! Play your piano, or tap the keys.' : 'Play your piano, or tap the keys.'; $('list').innerHTML = all().map((s, i) => (s.g ? `<h2>${s.g}</h2>` : s === mine[0] ? '<h2>Your songs</h2>' : '') + `<button data-id="${esc(s.id)}" aria-pressed="${s === cur()}">${svg(PIC[s.pic] || PIC.note)}<b>${esc(s.name)}</b>${best[s.id] ? `<span role="img" aria-label="${starsFor(best[s.id].acc)} stars">${stars(starsFor(best[s.id].acc), 20)}</span>` : ''}</button>`).join('') }
 function pickUi() {
-  $('ttl').textContent = cur().name; $('where').textContent = 'It starts on ' + (S.notes[0].m === 60 ? 'middle C.' : letter(S.notes[0].m) + '.');
+  $('ttl').textContent = cur().name; $('where').textContent = cur().say || 'It starts on ' + (S.notes[0].m === 60 ? 'middle C.' : letter(S.notes[0].m) + '.');
   for (const k of ['mode', 'speed']) for (const b of $(k).children) b.setAttribute('aria-pressed', b.dataset.v == opt[k]); $('play').textContent = opt.mode === 'watch' ? 'Show me' : 'Play'; save();
 }
 $('list').onclick = e => { const b = e.target.closest('button'); if (!b) return; const again = opt.song === b.dataset.id; opt.song = b.dataset.id; reset(); G.T = 0; for (const x of $('list').querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); pickUi(); if (again && cur().mine) openEd(cur()) };

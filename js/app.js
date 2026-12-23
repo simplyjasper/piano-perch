@@ -23,7 +23,7 @@ function home() {
   const p = player();
   $('whoBox').innerHTML = p ? `<h2>Who’s playing?</h2><div class="chips">${players.list.map(x => `<button class="chip" data-pick="${esc(x.id)}" aria-pressed="${x === p}">${face(x)}${esc(x.name)}</button>`).join('')}<button class="chip" data-add>+ Add</button></div><a class="btn go" href="#songs">Play</a>`
     : '<h2><label for="firstName">Who’s playing today?</label></h2><form id="firstForm"><input id="firstName" maxlength="20" autocomplete="off" placeholder="Child’s first name"><button class="btn go">Let’s play</button></form>';
-  for (const k in APPS) { const s = APPS[k].score(); $('meter-' + k).style.width = 100 * s.done / s.of + '%'; $('score-' + k).textContent = s.done ? s.done + ' of ' + s.of + ' played, ' + plural(s.stars, 'star') : (k === 'songs' ? s.of + ' songs and warm-ups' : '8 levels and 7 tunes, for either hand') }
+  for (const k in APPS) { const s = APPS[k].score(); $('meter-' + k).style.width = 100 * s.done / s.of + '%'; $('score-' + k).textContent = s.done ? s.done + ' of ' + s.of + ' played, ' + plural(s.stars, 'star') : (k === 'songs' ? s.of + ' songs and warm-ups' : '8 levels and 10 tunes') }
   badge();
 }
 function badge() { const p = player(); show('whoBtn', !!p); if (p) $('whoBtn').innerHTML = face(p) + `<span>${esc(p.name)}</span><b>${svg(STAR('#f2a81d'), 18)}${APPS.songs.score().stars + APPS.reading.score().stars}</b>` }

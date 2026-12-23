@@ -21,6 +21,9 @@ const A = [
   { g: 'Tunes', id: 'rain', name: 'Rain, Rain, Go Away', pic: 'rain', tune: 'G2 E2 G G E2 G G E A G G E2 G2 E2 G G E2 G G E A G G E2' },
   { id: 'rhody', name: 'Go Tell Aunt Rhody', pic: 'goose', tune: 'E2 E D C2 C2 D2 D2 F2 E D G2 G F E2 E2 D C D E C4' },
   { id: 'mary', name: 'Mary Had a Little Lamb', pic: 'lamb', tune: 'E D C D E E E2 D D D2 E G G2 E D C D E E E E D D E D C4' },
+  { id: 'pets', name: 'Mary’s Lamb, two hands', pic: 'lamb', abc: 1, say: 'Left hand first, then right hand. Fingers 2, 3 and 4.', turns: [['bass', 'E D C D E E E2 D D D2 E E E2'], ['treble', 'E D C D E E E2 D D E D C2 C2'], ['bass', 'E D C D E E E2 D D D2 E E E2'], ['treble', 'E D C D E E E2 D D E D C2 C2']] },
+  { id: 'march', name: 'Marching Feet', pic: 'shoe', abc: 1, say: 'Left hand first, then right hand. Five fingers, C to G.', turns: [['bass', 'C E G E F D G2 C E G E D F E2'], ['treble', 'G E C E F F D2 G E C E D G C2']] },
+  { id: 'echo', name: 'Echo Mountain', pic: 'hill', abc: 1, say: 'Right hand calls, left hand echoes. Five fingers, C to G.', turns: [['treble', 'E G E2'], ['bass', 'E G E2'], ['treble', 'D F D2'], ['bass', 'D F D2'], ['treble', 'C E G F'], ['bass', 'C E G F'], ['treble', 'E D C2'], ['bass', 'E D C2']] },
   { id: 'clair', name: 'Au clair de la lune', pic: 'moon', tune: 'C C C D E2 D2 C E D D C4 C C C D E2 D2 C E D D C4' },
   { id: 'twinkle', name: 'Twinkle, Twinkle', pic: 'star', tune: 'C C G G A A G2 F F E E D D C2 G G F F E E D2 G G F F E E D2 C C G G A A G2 F F E E D D C2' },
   { id: 'lightly', name: 'Lightly Row', pic: 'boat', tune: 'G E E2 F D D2 C D E F G G G2 G E E2 F D D2 C E G G C4 D D D D D E F2 E E E E E F G2 G E E2 F D D2 C E G G C4' },
@@ -37,8 +40,9 @@ function spec() { const l = cur(); if (l.id !== 'mix') return l; const m = opt.m
 const X = { notes: [], bars: 1, clefs: ['treble'], K: null };
 function compose() {
   const l = spec(), out = []; let bar = 0;
-  if (l.tune) {
-    let b = 0; for (const t of l.tune.split(' ')) { const d = +(t[1] || 1); out.push({ m: midi('CDEFGAB'.indexOf(t[0]) + C4 - (opt.hand === 'bass' ? 7 : 0)), d, bar: b >> 2, at: b % 4, clef: opt.hand }); b += d } bar = b / 4; X.clefs = [opt.hand];
+  if (l.tune || l.turns) { // turns: hands take a line each, the left an octave below
+    let b = 0; const turns = l.turns || [[opt.hand, l.tune]]; for (const [clef, line] of turns) for (const t of line.split(' ')) { const d = +(t[1] || 1); out.push({ m: midi('CDEFGAB'.indexOf(t[0]) + C4 - (clef === 'bass' ? 7 : 0)), d, bar: b >> 2, at: b % 4, clef }); b += d }
+    bar = b / 4; X.clefs = ['treble', 'bass'].filter(c => turns.some(t => t[0] === c));
   } else {
     const ok = d => l.len.includes(d), all = [[1, 1, 1, 1], [2, 1, 1], [1, 1, 2], [2, 2], [4]].filter(p => p.every(ok)), pick = a => a[Math.floor(Math.random() * a.length)];
     const forms = l.len.map(d => pick(all.filter(p => p.includes(d))) || (d === 1 ? [1, 1, 1, 1] : d === 2 ? [2, 2] : [4])); while (forms.length < (l.len.join() === '4' ? 6 : 4)) forms.push(pick(all));
@@ -89,8 +93,8 @@ const after = () => { const i = A.indexOf(cur()); return A[i + 1] && A[i + 1].id
 const cv = $('cv'), g = cv.getContext('2d'); let W = 0, H = 0, M = {};
 function size() { const r = $('stage').getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); layout() }
 function layout() { // sizes in staff spaces (s), then centred on the sheet
-  if (!W || !X.notes.length) return; X.K = keyboard(X.lo, X.hi, W, H, me.mm); const top = 68, h = H - X.K.h - top - 12, both = X.clefs.length > 1, rows = both ? 26 : 16.5;
-  const s = Math.min(h / rows, (W - 24) / 40, 30), y0 = top + (h - rows * s) / 2, t = y0 + (both ? 9 : 10) * s; bird.x = null;
+  if (!W || !X.notes.length) return; X.K = keyboard(X.lo, X.hi, W, H, me.mm); const top = 68, h = H - X.K.h - top - 12, both = X.clefs.length > 1, rows = both ? 27.6 : 16.5;
+  const s = Math.min(h / rows, (W - 24) / 40, 30), y0 = top + (h - rows * s) / 2, t = y0 + (both ? 8.6 : 10) * s; bird.x = null;
   M = { s, top, h, x0: 12 + 1.2 * s, x1: W - 12 - 1.2 * s, base: { treble: t, bass: both ? t + 12.3 * s : t } };   // base = y of the bottom line
   M.first = M.x0 + 7.6 * s; M.bw = (M.x1 - M.first) / 2;
 }
