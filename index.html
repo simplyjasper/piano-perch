@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/app.css?v=96a10f95">
+<link rel="stylesheet" href="css/app.css?v=904204af">
 </head>
 <body>
 <header class="top">
@@ -53,8 +53,8 @@
 <div><dt>Set up for each child</dt><dd>Their name, their own colour of bird and a starting level. Brothers and sisters keep separate stars.</dd></div>
 <div><dt>Life-size keys</dt><dd>Match the screen to your own piano, so the keys are as wide as the real ones.</dd></div>
 <div><dt>Stays on this device</dt><dd>Sound is checked as it is played and never recorded or sent. There are no accounts and no adverts.</dd></div>
+<div><dt>Shows where hands go</dt><dd>Before each song your child sees which finger goes on which key, and tries each one.</dd></div>
 <div><dt>Gentle by design</dt><dd>Nobody loses. Finishing always earns a star, and help appears when a child is stuck.</dd></div>
-<div><dt>Notes to practise</dt><dd>After each song, see which notes were tricky.</dd></div>
 <div><dt>Add your own songs</dt><dd>Type in the tune from this week’s lesson, one note at a time.</dd></div>
 </dl><button class="btn ghost" id="openSet2">Open settings</button></div></section>
 <footer class="wrap"><span>© 2027 Jasper Ang. All rights reserved.</span><span>Songs are traditional or out of copyright. Typefaces: Fredoka, Nunito and Bravura, under the SIL Open Font License.</span></footer>
@@ -99,13 +99,15 @@
   <button id="micBtn" class="btn ghost">Turn on mic</button>
   <div id="heardBox"><b id="heard">–</b><span id="heardSay"></span></div>
   <p>Sound is checked on this device while playing. Nothing is recorded or sent.</p>
-  <p>Letter names, octaves and help are set for <b id="setWho"></b>. The rest is for this device. <button type="button" id="setPlayers" class="link">Change player</button></p>
+  <p>Hands, letter names, octaves and help are set for <b id="setWho"></b>. The rest is for this device. <button type="button" id="setPlayers" class="link">Change player</button></p>
   <label for="mm">Key size</label>
   <div id="sample">1 key</div>
   <input type="range" id="mm" min="3" max="8" step="0.02">
   <p>Hold the screen against a white key on your piano and slide until the sample is exactly as wide.</p>
-  <label class="chk"><input type="checkbox" id="names">Show letter names on the keys</label>
-  <label class="chk"><input type="checkbox" id="anyOct">Accept the right note in any octave</label>
+  <label class="chk"><input type="checkbox" id="opt-hands">Show where the hands go before each song</label>
+  <label class="chk"><input type="checkbox" id="opt-fingers">Show finger numbers on the notes and keys</label>
+  <label class="chk"><input type="checkbox" id="opt-names">Show letter names on the keys</label>
+  <label class="chk"><input type="checkbox" id="opt-anyOct">Accept the right note in any octave</label>
   <label for="hint">In Read music, show which key to press</label><select id="hint"><option value="always">Always</option><option value="soon">After a few seconds, or two wrong notes</option><option value="ask">Only when “Help me” is tapped</option></select>
   <label for="lag">Mic delay: <span id="lagV"></span> ms</label><input type="range" id="lag" min="0" max="250" step="5"><p>Only used in Falling notes, “With the beat”. Raise it if well-timed notes score low. Yellow notes fall between beats.</p>
   <div class="acts"><button class="go" data-close>Done</button></div>
@@ -123,6 +125,10 @@
   <div class="acts"><button class="go" id="edSave">Save song</button><button id="edDel" hidden>Delete song</button><button data-close>Cancel</button></div>
 </dialog>
 
+<section id="hands" aria-labelledby="hdSay" hidden>
+<div class="hdTop"><button id="hdBack">Back</button><div><small id="hdName"></small><h2 id="hdSay" aria-live="polite"></h2><p id="hdTip"></p></div><div class="ear" id="hdEar"><div class="lvl"><i id="hdLvl"></i></div></div><button id="hdGo">Start song</button></div>
+<canvas id="hdCv" role="img" aria-label="Hands on the piano keys, with a number on each finger"></canvas></section>
+
 <dialog id="pls" aria-labelledby="plsH"><h2 id="plsH">Who’s playing?</h2><div id="plList"></div><div class="acts"><button id="plAdd">Add a player</button><button class="go" data-close>Done</button></div></dialog>
 <dialog id="pf" aria-labelledby="pfH"><form id="pfForm" novalidate><h2 id="pfH">New player</h2>
 <label for="pfName">First name</label><input id="pfName" maxlength="20" autocomplete="off">
@@ -131,11 +137,12 @@
 <p id="pfErr" class="err" role="alert"></p>
 <div class="acts"><button class="go">Save</button><button type="button" id="pfDel">Remove player</button><button type="button" data-close>Cancel</button></div></form></dialog>
 
-<script src="js/listener.js?v=8cacc728"></script>
-<script src="js/core.js?v=89c39ec8"></script>
-<script src="js/falling.js?v=a6a78842"></script>
-<script src="js/reading.js?v=37887f31"></script>
-<script src="js/app.js?v=fef6d0a3"></script>
+<script src="js/listener.js?v=64f8d2d9"></script>
+<script src="js/core.js?v=24571055"></script>
+<script src="js/hands.js?v=42f8f6b8"></script>
+<script src="js/falling.js?v=509353b4"></script>
+<script src="js/reading.js?v=fea3d71e"></script>
+<script src="js/app.js?v=a56e1d7f"></script>
 <div id="ja-copyright" style="position:fixed;right:8px;bottom:6px;z-index:2147483647;font:11px/1.2 system-ui,-apple-system,sans-serif;color:#555;background:rgba(255,255,255,.75);padding:2px 6px;border-radius:6px;pointer-events:none;">© 2027 Jasper Ang</div>
 </body>
 </html>

@@ -7,6 +7,7 @@
 - **Falling notes:** 27 songs and warm-ups drop towards the keys, from three-note tunes to carols. The song can wait for each note, keep a steady beat, or play itself first
 - **Read music:** 8 levels and 10 tunes in treble and bass clef, with crotchets, minims and semibreves
 - **Hears a real piano** through the microphone, and the keys on the screen work too
+- **Hands ready:** before each song it shows which finger goes on which key, and the child tries each one. Finger numbers stay on the notes
 - **Life-size keys** that can be matched to your own piano
 - **Made for each child:** their name, their own colour of bird and a starting level. Siblings keep separate stars on one device
 - **Add your own songs** by typing the notes
@@ -42,6 +43,7 @@ No build step is needed. The microphone only works on a secure (`https://`) addr
 | `css/app.css` | All styles |
 | `js/listener.js` | Turns microphone sound into piano notes |
 | `js/core.js` | Players, saving, sound, microphone, keyboard and the bird |
+| `js/hands.js` | Finger numbers, and the step that shows where hands go |
 | `js/falling.js` | Falling notes, and its songs |
 | `js/reading.js` | Read music, and its levels and tunes |
 | `js/app.js` | Home page, navigation, player and settings dialogs |

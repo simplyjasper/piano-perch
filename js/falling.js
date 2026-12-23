@@ -14,7 +14,7 @@ const BUILT = [
   { id: 'rain', name: 'Rain, Rain, Go Away', pic: 'rain', bpm: 90, bar: 4, txt: 'G4:2 E4:2 G4 G4 E4:2 G4 G4 E4 A4 G4 G4 E4:2 G4:2 E4:2 G4 G4 E4:2 G4 G4 E4 A4 G4 G4 E4:2' },
   { id: 'buns', name: 'Hot Cross Buns', pic: 'bun', bpm: 90, bar: 4, txt: 'E4 D4 C4:2 E4 D4 C4:2 C4:.5 C4:.5 C4:.5 C4:.5 D4:.5 D4:.5 D4:.5 D4:.5 E4 D4 C4:2' },
   { id: 'mary', name: 'Mary Had a Little Lamb', pic: 'lamb', bpm: 100, bar: 4, txt: 'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4' },
-  { id: 'pets', name: 'Mary’s Lamb, two hands', pic: 'lamb', bpm: 100, bar: 4, say: 'Left hand first, then right hand. Fingers 2, 3 and 4.', txt: 'E3 D3 C3 D3 E3 E3 E3:2 D3 D3 D3:2 E3 E3 E3:2 E4 D4 C4 D4 E4 E4 E4:2 D4 D4 E4 D4 C4:2 C4:2 E3 D3 C3 D3 E3 E3 E3:2 D3 D3 D3:2 E3 E3 E3:2 E4 D4 C4 D4 E4 E4 E4:2 D4 D4 E4 D4 C4:2 C4:2' },
+  { id: 'pets', name: 'Mary’s Lamb, two hands', pic: 'lamb', bpm: 100, bar: 4, say: 'Left hand first, then right hand. Fingers 2, 3 and 4.', hands: { R: 59, L: 53 }, txt: 'E3 D3 C3 D3 E3 E3 E3:2 D3 D3 D3:2 E3 E3 E3:2 E4 D4 C4 D4 E4 E4 E4:2 D4 D4 E4 D4 C4:2 C4:2 E3 D3 C3 D3 E3 E3 E3:2 D3 D3 D3:2 E3 E3 E3:2 E4 D4 C4 D4 E4 E4 E4:2 D4 D4 E4 D4 C4:2 C4:2' },
   { id: 'march', name: 'Marching Feet', pic: 'shoe', bpm: 100, bar: 4, say: 'Left hand first, then right hand. Five fingers, C to G.', txt: 'C3 E3 G3 E3 F3 D3 G3:2 C3 E3 G3 E3 D3 F3 E3:2 G4 E4 C4 E4 F4 F4 D4:2 G4 E4 C4 E4 D4 G4 C4:2' },
   { id: 'echo', name: 'Echo Mountain', pic: 'hill', bpm: 90, bar: 4, say: 'Right hand calls, left hand echoes. Five fingers, C to G.', txt: 'E4 G4 E4:2 E3 G3 E3:2 D4 F4 D4:2 D3 F3 D3:2 C4 E4 G4 F4 C3 E3 G3 F3 E4 D4 C4:2 E3 D3 C3:2' },
   { id: 'rhody', name: 'Go Tell Aunt Rhody', pic: 'goose', bpm: 120, bar: 4, txt: 'E4:2 E4 D4 C4:2 C4:2 D4:2 D4:2 F4:2 E4 D4 G4:2 G4 F4 E4:2 E4:2 D4 C4 D4 E4 C4:4' },
@@ -35,8 +35,8 @@ const BUILT = [
   { id: 'wen', name: 'Good King Wenceslas', pic: 'crown', bpm: 116, bar: 4, txt: 'C4 C4 C4 D4 C4 C4 G3:2 A3 G3 A3 B3 C4:2 C4:2 C4 C4 C4 D4 C4 C4 G3:2 A3 G3 A3 B3 C4:2 C4:2 G4 F4 E4 D4 E4 D4 C4:2 A3 G3 A3 B3 C4:2 C4:2 G3 G3 A3 B3 C4 C4 D4:2 G4 F4 E4 D4 C4:2 F4:2 C4:4' },
   { id: 'wish', name: 'We Wish You a Merry Christmas', pic: 'tree', bpm: 116, bar: 3, pick: 1, txt: 'C4 F4 F4:.5 G4:.5 F4:.5 E4:.5 D4 D4 D4 G4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 C4 A4 A4:.5 Bb4:.5 A4:.5 G4:.5 F4 D4 C4:.5 C4:.5 D4 G4 E4 F4:2' },
   { id: 'silent', name: 'Silent Night', pic: 'moon', bpm: 84, bar: 3, txt: sn + sn + 'D5:2 D5 B4:3 C5:2 C5 G4:3 ' + sn2 + sn2 + 'D5:2 D5 F5:1.5 D5:.5 B4 C5:3 E5:3 C5 G4 E4 G4:1.5 F4:.5 D4 C4:3' },
-  { g: 'For when you’re bigger', id: 'minuet', name: 'Minuet in G', pic: 'note', bpm: 104, bar: 3, txt: mi + 'F#4 G4:.5 A4:.5 B4:.5 G4:.5 A4:3 ' + mi + 'A4 B4:.5 A4:.5 G4:.5 F#4:.5 G4:3' },
-  { id: 'elise', name: 'Für Elise', pic: 'note', bpm: 112, bar: 3, pick: 1, txt: elA + el + 'C5:.5 B4:.5 A4:3' }
+  { g: 'For when you’re bigger', id: 'minuet', free: 1, name: 'Minuet in G', pic: 'note', bpm: 104, bar: 3, txt: mi + 'F#4 G4:.5 A4:.5 B4:.5 G4:.5 A4:3 ' + mi + 'A4 B4:.5 A4:.5 G4:.5 F#4:.5 G4:3' },
+  { id: 'elise', free: 1, name: 'Für Elise', pic: 'note', bpm: 112, bar: 3, pick: 1, txt: elA + el + 'C5:.5 B4:.5 A4:3' }
 ];
 function drill() { let i = 2, s = []; for (let k = 0; k < 16; k++) { let j; do j = clamp(i + Math.floor(Math.random() * 5) - 2, 0, 4); while (j === i); i = j; s.push('CDEFG'[i] + '4') } return s.join(' ') }
 function parse(txt) {
@@ -68,7 +68,7 @@ function load(fresh) {
   const s = cur(); if (s.id === 'drill' && (fresh || !s.txt)) s.txt = drill();
   const p = parse(s.txt), spb = 60 / (s.bpm * opt.speed);
   flats = /[A-G][b♭]\d/.test(s.txt); S.spb = spb; S.bar = s.bar; S.pick = s.pick || 0; S.len = p.beats * spb;
-  S.notes = p.notes.map(n => ({ m: n.m, b: n.b, t: n.b * spb, d: n.d * spb, r: 0 })); S.used = new Set(p.notes.map(n => n.m));
+  S.notes = p.notes.map(n => ({ m: n.m, b: n.b, t: n.b * spb, d: n.d * spb, r: 0 })); if (!s.free) giveFingers(S.notes, s.hands); S.used = new Set(p.notes.map(n => n.m));
   S.lo = Math.min(...S.used); S.hi = Math.max(...S.used); layout(); range();
 }
 const REACH = .36, WORDS = { perfect: ['Wow!', 100], great: ['Great!', 85], good: ['Yes!', 65], miss: ['', 0] };
@@ -80,7 +80,7 @@ async function begin(tap) {
     $('play').disabled = true; $('play').textContent = 'Turning on ears…';
     try { await startMic() } catch (e) { $('micWhy').textContent = micFail(e); $('micNote').hidden = false; return } finally { $('play').disabled = false; $('play').textContent = 'Play' }
   }
-  if (tap && mic.on) stopMic(); reset(); G.mode = opt.mode; go();
+  if (tap && mic.on) stopMic(); G.mode = opt.mode; reset(); if (G.mode === 'watch') return go(); Hands.show(cur().name, S.notes, () => carryOn(true));
 }
 // Leaving the page turns the mic off, so turn it back on before carrying on.
 async function carryOn(over) { audio(); if (G.byMic && !mic.on) try { await startMic() } catch (e) { home(); $('micWhy').textContent = micFail(e); $('micNote').hidden = false; return } if (over) reset(); range(); go() }
@@ -103,7 +103,7 @@ function strike(m, at, from, n) {
   }
   if (from === 'mic') learn(n, .08);
   counted(m, from, when); const now = performance.now(), e = at - hit.t; G.flash[m].ok = true; hit.ok = now; G.happy = now;
-  if (G.mode === 'wait') { hit.r = hit.bad ? 'good' : 'perfect'; G.i++; say(hit.bad ? 'You got it!' : ['Yes!', 'Great!', 'Lovely!', 'Wow!'][G.i % 4]) }
+  if (G.mode === 'wait') { hit.r = hit.bad ? 'good' : 'perfect'; G.i++; say((me.fingers && moveCue(S.notes, G.i)) || (hit.bad ? 'You got it!' : ['Yes!', 'Great!', 'Lovely!', 'Wow!'][G.i % 4])) }
   else { const a = Math.abs(e); hit.r = from === 'demo' || a < .13 ? 'perfect' : a < .23 ? 'great' : 'good'; if (from !== 'demo') { if (from === 'mic') G.errs.push(e * 1000); say(WORDS[hit.r][0]) } }
   G.ring[hit.m] = now; if (!calm) for (let k = 0; k < 9; k++) G.sparks.push({ m: hit.m, t: now, a: Math.PI * (1.08 + .84 * k / 8), v: 90 + Math.random() * 90 });
 }
@@ -148,13 +148,13 @@ function draw(now) {
     const L = Math.max(0, n.d * pps - th - 8); if (y - th - L > hitY + 60) continue; const w = tw(k), c = col(n.b); g.globalAlpha = n.r === 'miss' ? .3 : 1;
     if (L > 10) { g.fillStyle = c; g.globalAlpha *= .45; g.fillRect(k.x - w * .14, y - th - L + 2, w * .28, L); g.globalAlpha = n.r === 'miss' ? .3 : 1 }
     const p = G.mode === 'wait' && G.state === 'run' && n === next && T >= n.t - .02 && !calm ? 1 + .05 * Math.sin(now / 160) : 1;
-    tile(k.x, y, w * p, th * p, c); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); g.fillStyle = INK; F(Math.min(36, w * .42)); g.fillText(letter(n.m), k.x, y - th * .6); g.globalAlpha = 1;
+    tile(k.x, y, w * p, th * p, c); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); g.fillStyle = INK; F(Math.min(36, w * .42)); g.fillText(letter(n.m), k.x, y - th * .6); if (me.fingers && n.f) fingerBadge(g, k.x + w * .5, y - th * .86, clamp(w * .17, 10, 17), n.f, n.side); g.globalAlpha = 1;
     if (n === next) perch = [k.x, y - th + 3];
   }
   G.sparks = G.sparks.filter(s => now - s.t < 420); g.strokeStyle = '#ffe9b0'; g.lineWidth = 5; g.lineCap = 'round';
   for (const s of G.sparks) { const q = (now - s.t) / 420, k = K.at[s.m]; if (!k) continue; const r = 34 + s.v * q, e = r + 22 * (1 - q); g.globalAlpha = 1 - q; g.beginPath(); g.moveTo(k.x + Math.cos(s.a) * r, hitY - 20 + Math.sin(s.a) * r); g.lineTo(k.x + Math.cos(s.a) * e, hitY - 20 + Math.sin(s.a) * e); g.stroke() } g.globalAlpha = 1;
   if (!perch || perch[1] < 150) bird.x = null; else drawBird(g, perch[0], perch[1], clamp(H * .1, 54, 84), now, kid);
-  drawKeys(g, K, W, H, now, G.flash, next && next.t - T < 1.3 && G.state === 'run' ? next.m : null, me.names);
+  drawKeys(g, K, W, H, now, G.flash, next && next.t - T < 1.3 && G.state === 'run' ? next.m : null, me.names, me.fingers && fingersAt(S.notes, next ? S.notes.indexOf(next) : S.notes.length - 1));
   const w = G.word, big = (s, y, px, c) => { F(px, 1); g.lineWidth = 9; g.lineJoin = 'round'; g.strokeStyle = INK; g.fillStyle = c; g.strokeText(s, W / 2, y); g.fillText(s, W / 2, y) };
   if (w && w.w && now - w.t < (w.bad ? 1300 : 700) && G.state === 'run') { const q = (now - w.t) / (w.bad ? 1300 : 700); g.globalAlpha = q > .7 ? (1 - q) / .3 : 1; big(w.w, hitY * .32, clamp(W * .07, 34, 68), w.bad ? '#ffd9a8' : IVORY); g.globalAlpha = 1 }
   if (G.state === 'run' && T < 0) { const c = Math.ceil(-T / S.spb); if (c <= S.bar) big(c, hitY * .42, clamp(W * .16, 80, 150), IVORY) }

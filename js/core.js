@@ -102,7 +102,7 @@ function keyboard(lo, hi, W, H, mm) {
   for (let m = a; m <= b; m++) { const k = isBlack(m); keys.push({ m, k, x: x0 + (k ? i * ww + SHIFT[m % 12] * u : (i + .5) * ww), w: k ? 13.7 * u : ww }); if (!k) i++ }
   return { keys, at: Object.fromEntries(keys.map(k => [k.m, k])), ww, x0, real, h: Math.min(H * .34, 150 * u) };
 }
-function drawKeys(g, K, W, H, now, flash, want, names) {
+function drawKeys(g, K, W, H, now, flash, want, names, fingers) { // fingers: {midi: {f, side}} to show on the keys
   const ky = H - K.h; g.fillStyle = INK; g.fillRect(0, ky, W, K.h); g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const pass of [false, true]) for (const k of K.keys) {
     if (k.k !== pass) continue; const f = flash[k.m], on = f && now - f.t < 320 || isHeld(k.m), h = k.k ? K.h * .63 : K.h - 2, w = want === k.m;
@@ -110,6 +110,7 @@ function drawKeys(g, K, W, H, now, flash, want, names) {
     const y = ky + (on ? 4 : 0); g.beginPath(); if (g.roundRect) g.roundRect(k.x - k.w / 2 + 1, y, k.w - 2, h, [0, 0, 6, 6]); else g.rect(k.x - k.w / 2 + 1, y, k.w - 2, h); g.fill();
     if (k.k) { g.strokeStyle = '#7a3a4b'; g.lineWidth = 1.5; g.stroke() }
     if (names && (!k.k || w || on)) { g.fillStyle = k.k && !w && !on ? IVORY : INK; g.font = '800 ' + clamp(k.w * .28, 13, 34) + 'px Nunito,system-ui,sans-serif'; g.fillText(letter(k.m), k.x, ky + h - (k.k ? 24 : 48)); if (k.m === 60 && K.ww > 60) { g.font = '800 14px Nunito,system-ui,sans-serif'; g.fillText('middle C', k.x, ky + h - 18) } }
+    const p = !k.k && fingers?.[k.m]; if (p && K.ww > 40) { const r = clamp(K.ww * .13, 8, 15); fingerBadge(g, names ? k.x + k.w / 2 - r - 5 : k.x, ky + h - 48, r, p.f, p.side) }
   }
 }
 function keyAt(K, H, x, y) { const ky = H - K.h; if (y < ky) return null; return K.keys.find(k => k.k && y < ky + K.h * .63 && Math.abs(x - k.x) < k.w / 2) || K.keys.find(k => !k.k && Math.abs(x - k.x) <= k.w / 2) || null }
@@ -173,7 +174,7 @@ function addPlayer(name, colour, start) {
 function dropPlayer(id) { players.list = players.list.filter(p => p.id !== id); if (players.cur === id) players.cur = players.list[0]?.id || null; savePlayers(); try { for (const k of Object.keys(localStorage)) if (k.startsWith('pianoperch.' + id + '.')) localStorage.removeItem(k) } catch { } }
 
 /* ---------- settings: some belong to the device, some to the child ---------- */
-const DEVICE = { mm: guessMm(), lag: 40, tuning: 0 }, CHILD = { names: true, anyOct: false, hint: 'soon' }, me = {};
+const DEVICE = { mm: guessMm(), lag: 40, tuning: 0 }, CHILD = { names: true, anyOct: false, hint: 'soon', hands: true, fingers: true }, me = {};
 function loadMe() { Object.assign(me, DEVICE, disk.get('device', {}), CHILD, kidStore('me').get('me', {}), { who: player()?.name || '' }); mic.tuning = me.tuning; dressBird(player()?.colour || 'teal') }
 function saveMe() { me.tuning = mic.tuning; const pick = o => Object.fromEntries(Object.keys(o).map(k => [k, me[k]])); disk.set('device', pick(DEVICE)); kidStore('me').set('me', pick(CHILD)) }
 

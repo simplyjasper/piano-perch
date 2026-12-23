@@ -21,7 +21,7 @@ const A = [
   { g: 'Tunes', id: 'rain', name: 'Rain, Rain, Go Away', pic: 'rain', tune: 'G2 E2 G G E2 G G E A G G E2 G2 E2 G G E2 G G E A G G E2' },
   { id: 'rhody', name: 'Go Tell Aunt Rhody', pic: 'goose', tune: 'E2 E D C2 C2 D2 D2 F2 E D G2 G F E2 E2 D C D E C4' },
   { id: 'mary', name: 'Mary Had a Little Lamb', pic: 'lamb', tune: 'E D C D E E E2 D D D2 E G G2 E D C D E E E E D D E D C4' },
-  { id: 'pets', name: 'Mary’s Lamb, two hands', pic: 'lamb', abc: 1, say: 'Left hand first, then right hand. Fingers 2, 3 and 4.', turns: [['bass', 'E D C D E E E2 D D D2 E E E2'], ['treble', 'E D C D E E E2 D D E D C2 C2'], ['bass', 'E D C D E E E2 D D D2 E E E2'], ['treble', 'E D C D E E E2 D D E D C2 C2']] },
+  { id: 'pets', name: 'Mary’s Lamb, two hands', pic: 'lamb', abc: 1, hands: { R: 59, L: 53 }, say: 'Left hand first, then right hand. Fingers 2, 3 and 4.', turns: [['bass', 'E D C D E E E2 D D D2 E E E2'], ['treble', 'E D C D E E E2 D D E D C2 C2'], ['bass', 'E D C D E E E2 D D D2 E E E2'], ['treble', 'E D C D E E E2 D D E D C2 C2']] },
   { id: 'march', name: 'Marching Feet', pic: 'shoe', abc: 1, say: 'Left hand first, then right hand. Five fingers, C to G.', turns: [['bass', 'C E G E F D G2 C E G E D F E2'], ['treble', 'G E C E F F D2 G E C E D G C2']] },
   { id: 'echo', name: 'Echo Mountain', pic: 'hill', abc: 1, say: 'Right hand calls, left hand echoes. Five fingers, C to G.', turns: [['treble', 'E G E2'], ['bass', 'E G E2'], ['treble', 'D F D2'], ['bass', 'D F D2'], ['treble', 'C E G F'], ['bass', 'C E G F'], ['treble', 'E D C2'], ['bass', 'E D C2']] },
   { id: 'clair', name: 'Au clair de la lune', pic: 'moon', tune: 'C C C D E2 D2 C E D D C4 C C C D E2 D2 C E D D C4' },
@@ -51,7 +51,7 @@ function compose() {
     for (const f of forms) { const clef = X.clefs[bar % X.clefs.length], pool = clef === 'treble' ? l.t : l.b; let b = 0; pos[clef] ??= clef === 'treble' ? 0 : pool.length - 1; if (pool.length > 5 && bar >= X.clefs.length) pos[clef] = Math.floor(Math.random() * pool.length); // wide levels visit the whole range
       for (const d of f) { out.push({ m: pool[pos[clef]], d, bar, at: b, clef }); b += d; let j; do j = pos[clef] + pick([-2, -1, -1, 0, 1, 1, 2]); while (j < 0 || j >= pool.length); pos[clef] = j } bar++ }
   }
-  X.notes = out.map(n => ({ ...n, r: 0, wrong: 0 })); X.bars = bar; X.lo = Math.min(...out.map(n => n.m)); X.hi = Math.max(...out.map(n => n.m)); X.abc = l.abc; layout(); range();
+  X.notes = out.map(n => ({ ...n, r: 0, wrong: 0 })); X.bars = bar; X.lo = Math.min(...out.map(n => n.m)); X.hi = Math.max(...out.map(n => n.m)); X.abc = l.abc; giveFingers(X.notes, l.hands); layout(); range();
 }
 
 /* ---------- playing ---------- */
@@ -61,10 +61,11 @@ function reset() { compose(); Object.assign(G, { i: 0, page: 0, slide: 0, since:
 async function begin(tap) {
   $('micNote').hidden = true; audio(); G.byMic = !tap;
   if (!tap && !mic.on) { $('play').disabled = true; $('play').textContent = 'Turning on ears…'; try { await startMic() } catch (e) { $('micWhy').textContent = micFail(e); $('micNote').hidden = false; return } finally { $('play').disabled = false; $('play').textContent = 'Play' } }
-  if (tap && mic.on) stopMic(); reset(); go();
+  if (tap && mic.on) stopMic(); reset(); ready();
 }
+const ready = () => Hands.show(cur().name, X.notes, () => carryOn(false));
 async function carryOn(over) { audio(); if (G.byMic && !mic.on) try { await startMic() } catch (e) { home(); $('micWhy').textContent = micFail(e); $('micNote').hidden = false; return } if (over) reset(); range(); go() }
-function go() { G.state = 'run'; G.since = performance.now(); $('app').classList.add('playing'); $('plaque').hidden = true; $('hud').hidden = false; $('ear').hidden = !mic.on; size(); awake(true) }
+function go() { G.state = 'run'; G.happy = 0; G.since = performance.now(); $('app').classList.add('playing'); $('plaque').hidden = true; $('hud').hidden = false; $('ear').hidden = !mic.on; size(); awake(true) }
 function show(w) { for (const k of ['pick', 'paused', 'done']) $(k).hidden = k !== w; $('plaque').hidden = false; $('hud').hidden = true; awake(false) }
 function pause() { if (G.state !== 'run') return; G.state = 'pause'; show('paused') }
 function home() { G.state = 'idle'; $('app').classList.remove('playing'); show('pick'); reset(); list(); pickUi(); size() }
@@ -74,7 +75,7 @@ function strike(m, from, n) {
   const q = X.notes[G.i]; if (!q) return;
   if (me.anyOct ? m % 12 === q.m % 12 : m === q.m) {
     counted(m, from, when); if (from === 'mic') learn(n, .08); q.r = 1; q.hit = now; G.flash[m].ok = true; G.happy = now; G.since = now; G.hint = false; G.i++;
-    G.word = { w: ['Yes!', 'Great!', 'Lovely!', 'Wow!'][G.i % 4], t: now }; if (!calm) for (let k = 0; k < 10; k++) G.sparks.push({ n: q, t: now, a: k * .628, v: 40 + Math.random() * 40 });
+    G.word = { w: (me.fingers && moveCue(X.notes, G.i)) || ['Yes!', 'Great!', 'Lovely!', 'Wow!'][G.i % 4], t: now }; if (!calm) for (let k = 0; k < 10; k++) G.sparks.push({ n: q, t: now, a: k * .628, v: 40 + Math.random() * 40 });
     if (G.i === X.notes.length) G.end = now + q.d * BEAT + 300;
   } else if (from === 'touch' || n.sure) { q.wrong++; G.flash[m].ok = false; G.word = { w: q.m > m ? 'Higher ▶' : '◀ Lower', bad: true, t: now } }
 }
@@ -110,7 +111,8 @@ function note(n, now, on) {
   // beat dots: one for each beat, filling in time once the note is played
   const by = M.base[n.clef] + 3.7 * s, r = clamp(s * .34, 5, 10), gap = r * 2.7, cx = x + w * s / 2; n.cx = cx;
   for (let i = 0; i < n.d; i++) { const full = n.r && now - n.hit >= i * BEAT, bx = cx + (i - (n.d - 1) / 2) * gap; g.beginPath(); g.arc(bx, by, r, 0, 7); g.fillStyle = full ? '#f2a81d' : '#fff'; g.fill(); g.strokeStyle = n.r ? '#b97a08' : '#b99c74'; g.lineWidth = 2; g.stroke() }
-  if (X.abc || (on && G.hint) || n.r) { g.font = '800 ' + clamp(s * 1.25, 18, 30) + 'px Nunito,system-ui,sans-serif'; g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(letter(n.m), cx, by + r + clamp(s * .95, 14, 24)) }
+  const abc = X.abc || (on && G.hint) || n.r, low = by + r + clamp(s * .95, 14, 24), fr = clamp(s * .62, 9, 15); if (me.fingers && n.f) fingerBadge(g, cx + (abc ? fr * 1.15 : 0), low, fr, n.f, n.side);
+  if (abc) { g.font = '800 ' + clamp(s * 1.25, 18, 30) + 'px Nunito,system-ui,sans-serif'; g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(letter(n.m), cx - (me.fingers ? fr * 1.15 : 0), low) }
 }
 function sheet(page, now, q) {
   const s = M.s, two = X.clefs.length > 1, tb = M.base[X.clefs[0]] - 4 * s, bb = M.base[X.clefs.at(-1)];
@@ -135,7 +137,7 @@ function draw(now) {
     const up = q.d < 4 && step(q.m) - LOW[q.clef] < 4, topY = Math.min(M.base[q.clef] - 4 * s, yOf(q) - (up ? 3.5 : .6) * s) - s * .3; drawBird(g, q.cx, topY, clamp(s * 3.2, 50, 80), now, now - G.happy < 500);
   }
   g.restore();
-  const show = q && G.state === 'run' && (G.hint || me.hint === 'always'); drawKeys(g, X.K, W, H, now, G.flash, show ? q.m : null, me.names);
+  const show = q && G.state === 'run' && (G.hint || me.hint === 'always'); drawKeys(g, X.K, W, H, now, G.flash, show ? q.m : null, me.names, me.fingers && fingersAt(X.notes, G.i));
   const w = G.word, dur = w?.bad ? 1400 : 700; if (w && now - w.t < dur && G.state === 'run') { const z = (now - w.t) / dur; g.globalAlpha = z > .7 ? (1 - z) / .3 : 1; F(clamp(W * .04, 28, 46)); g.textAlign = 'right'; g.textBaseline = 'top'; g.fillStyle = w.bad ? '#a01735' : '#13867d'; g.fillText(w.w, W - 32, M.top + 12); g.globalAlpha = 1 }
 }
 let lastT = 0;
@@ -169,7 +171,7 @@ $('hand').onclick = e => { const v = e.target.dataset.v; if (v) { opt.hand = v; 
 $('mClef').onclick = e => { const v = e.target.dataset.v; if (v) { opt.mix.clef = v; redo() } }; $('mN').onclick = e => { const v = +e.target.dataset.v; if (v) { opt.mix.n = v; redo() } };
 $('mLen').onclick = e => { const v = +e.target.dataset.v, L = opt.mix.len; if (!v) return; const n = L.includes(v) ? L.filter(x => x !== v) : [...L, v].sort(); if (n.length) { opt.mix.len = n; redo() } };
 $('play').onclick = () => begin(); $('tapPlay').onclick = () => begin(true); $('pause').onclick = pause; $('resume').onclick = () => carryOn(); $('again1').onclick = $('again2').onclick = () => carryOn(true); $('quit1').onclick = $('quit2').onclick = home;
-$('nextL').onclick = () => { const l = after(); if (l) { opt.lv = l.id; save(); carryOn(true) } };
+$('nextL').onclick = () => { const l = after(); if (l) { opt.lv = l.id; save(); home(); ready() } };
 $('help').onclick = () => { const q = X.notes[G.i]; if (q) { G.hint = true; q.helped = true; pluck(q.m, .7) } };
 const stageRO = new ResizeObserver(size); stageRO.observe($('stage')); home();
 playable(cv, (x, y) => X.K && keyAt(X.K, H, x, y), strike);

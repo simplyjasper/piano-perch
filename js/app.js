@@ -8,7 +8,7 @@ const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 /* ---------- moving between home, Falling notes and Read music ---------- */
 function open(t) {
   if (!APPS[t] || !player()) { if (APPS[t]) history.replaceState(null, '', '#home'); t = 'home' }
-  if (t === tab) return; liftAll(); APPS[tab]?.leave(); tab = t; show('home', t === 'home');
+  if (t === tab) return; liftAll(); Hands.close(false); APPS[tab]?.leave(); tab = t; show('home', t === 'home');
   for (const k in APPS) { $('tab-' + k).setAttribute('aria-current', k === t ? 'page' : 'false'); APPS[k].root.hidden = k !== t }
   document.documentElement.style.setProperty('--main', t === 'reading' ? '#13756d' : '#a01735'); document.title = { home: 'Piano Perch', songs: 'Falling notes, Piano Perch', reading: 'Read music, Piano Perch' }[t];
   if (t === 'home') { home(); $('home').scrollTop = 0 } else APPS[t].enter();
@@ -54,16 +54,16 @@ $('pfDel').onclick = () => { const b = $('pfDel'), sure = 'Tap again to remove '
 /* ---------- settings ---------- */
 const say = () => { $('micBtn').textContent = mic.on ? 'Turn off mic' : 'Turn on mic'; $('heard').textContent = '–'; $('heardSay').textContent = mic.on ? 'Listening. Play any key.' : 'Turn on the mic, then play any key.' };
 const refresh = () => { for (const k in APPS) APPS[k].refresh(); APPS[tab]?.range() };
-$('openSet').onclick = $('openSet2').onclick = () => { $('setWho').textContent = me.who || 'the first player'; $('setPlayers').hidden = !player(); $('mm').value = me.mm; $('sample').style.width = 23.5 * me.mm + 'px'; $('names').checked = me.names; $('anyOct').checked = me.anyOct; $('hint').value = me.hint; $('lag').value = $('lagV').textContent = me.lag; say(); $('set').showModal(); APPS[tab]?.range() };
+$('openSet').onclick = $('openSet2').onclick = () => { $('setWho').textContent = me.who || 'the first player'; $('setPlayers').hidden = !player(); $('mm').value = me.mm; $('sample').style.width = 23.5 * me.mm + 'px'; for (const k of ['names', 'anyOct', 'hands', 'fingers']) $('opt-' + k).checked = me[k]; $('hint').value = me.hint; $('lag').value = $('lagV').textContent = me.lag; say(); $('set').showModal(); APPS[tab]?.range() };
 $('set').addEventListener('close', () => { saveMe(); refresh() });
 $('micBtn').onclick = async () => { if (mic.on) { stopMic(); return say() } try { await startMic(); mic.ear.lo = 40; mic.ear.hi = 96; say() } catch (e) { $('heardSay').textContent = micFail(e) } };
 $('mm').oninput = e => { me.mm = +e.target.value; $('sample').style.width = 23.5 * me.mm + 'px'; saveMe() };
 $('lag').oninput = e => { me.lag = +e.target.value; $('lagV').textContent = me.lag; saveMe() };
 $('hint').onchange = e => { me.hint = e.target.value; saveMe() };
-for (const k of ['names', 'anyOct']) $(k).onchange = e => { me[k] = e.target.checked; saveMe() };
+for (const k of ['names', 'anyOct', 'hands', 'fingers']) $('opt-' + k).onchange = e => { me[k] = e.target.checked; saveMe() };
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
 mic.onNote = n => {
-  if (!$('set').open) return APPS[tab]?.note(n);
+  if (!$('set').open) return Hands.open ? Hands.strike(n.midi, 'mic', n) : APPS[tab]?.note(n);
   const c = Math.round(n.cents + mic.tuning); $('heard').textContent = nameOf(n.midi);
   $('heardSay').textContent = Math.abs(c) < 8 ? 'Heard clearly and in tune.' : 'Heard clearly. Your piano is ' + Math.abs(c) + ' cents ' + (c < 0 ? 'flat' : 'sharp') + ', and the app will adjust.'; learn(n, .4);
 };
@@ -75,5 +75,5 @@ for (const el of document.querySelectorAll('[data-bird]')) el.innerHTML = BIRD('
 route(); badge();
 // the star count changes when a round ends, so refresh the badge whenever the top bar returns
 new MutationObserver(badge).observe($('s-app'), { attributes: true, attributeFilter: ['class'] }); new MutationObserver(badge).observe($('r-app'), { attributes: true, attributeFilter: ['class'] });
-function frame(now) { APPS[tab]?.frame(now); requestAnimationFrame(frame) } requestAnimationFrame(frame);
+function frame(now) { if (Hands.open) Hands.frame(now); else APPS[tab]?.frame(now); requestAnimationFrame(frame) } requestAnimationFrame(frame);
 }
