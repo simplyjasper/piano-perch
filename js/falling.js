@@ -21,9 +21,9 @@ const BUILT = [
   { id: 'five', name: 'Five-finger walk', pic: 'shoe', bpm: 80, bar: 4, txt: 'C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 C4:4 C4 E4 D4 F4 E4 G4 F4 D4 C4 E4 G4 E4 C4:4' },
   { id: 'drill', name: 'Surprise notes', pic: 'gift', bpm: 70, bar: 4, txt: '' },
   { g: 'Next', id: 'lightly', name: 'Lightly Row', pic: 'boat', bpm: 104, bar: 4, txt: 'G4 E4 E4:2 F4 D4 D4:2 C4 D4 E4 F4 G4 G4 G4:2 G4 E4 E4:2 F4 D4 D4:2 C4 E4 G4 G4 C4:4 D4 D4 D4 D4 D4 E4 F4:2 E4 E4 E4 E4 E4 F4 G4:2 G4 E4 E4:2 F4 D4 D4:2 C4 E4 G4 G4 C4:4' },
-  { id: 'clair', name: 'Au clair de la lune', pic: 'moon', bpm: 100, bar: 4, txt: auP + auP },
-  { id: 'canon', name: 'Canon, easy', pic: 'leaf', bpm: 100, bar: 4, say: 'By Pachelbel. Right hand starts, left hand takes over. All white keys.', txt: 'E4:2 D4:2 C4:2 B3:2 A3:2 G3:2 A3:2 B3:2 C4:2 B3:2 A3:2 G3:2 F3:2 E3:2 F3:2 G3:2 C4:4' },
-  { id: 'mac', name: 'Old MacDonald', pic: 'barn', bpm: 112, bar: 4, txt: 'F4 F4 F4 C4 D4 D4 C4:2 A4 A4 G4 G4 F4:4 F4 F4 F4 C4 D4 D4 C4:2 A4 A4 G4 G4 F4:4' },
+  { id: 'clair', name: 'Au clair de la lune', pic: 'moon', bpm: 100, bar: 4, txt: auP + auP + 'D4 D4 D4 D4 A3:2 A3:2 D4 C4 B3 A3 G3:4 ' + auP },
+  { id: 'canon', name: 'Canon, easy', pic: 'leaf', bpm: 100, bar: 4, say: 'By Pachelbel. Right hand starts, left hand takes over. All white keys.', txt: 'E4:2 D4:2 C4:2 B3:2 A3:2 G3:2 A3:2 B3:2 C4:2 B3:2 A3:2 G3:2 F3:2 E3:2 F3:2 G3:2 C4 E4 G4 F4 E4 C4 E4 D4 C4 A3 C4 G4 F4 A4 G4 F4 E4 C4 D4 B3 C4 A3 B3 G3 A3 F3 G3 E3 F3 A3 G3 B3 E4:2 D4:2 C4:2 B3:2 A3:2 G3:2 A3:2 B3:2 C4:4' },
+  { id: 'mac', name: 'Old MacDonald', pic: 'barn', bpm: 112, bar: 4, txt: 'F4 F4 F4 C4 D4 D4 C4:2 A4 A4 G4 G4 F4:3 C4 F4 F4 F4 C4 D4 D4 C4:2 A4 A4 G4 G4 F4:3 C4:.5 C4:.5 F4 F4 F4 C4:.5 C4:.5 F4 F4 F4:2 F4:.5 F4:.5 F4 F4:.5 F4:.5 F4 F4:.5 F4:.5 F4:.5 F4:.5 F4 F4 F4 F4 F4 C4 D4 D4 C4:2 A4 A4 G4 G4 F4:4' },
   { id: 'oldman', name: 'This Old Man', pic: 'dog', bpm: 104, bar: 4, txt: 'G4 E4 G4:2 G4 E4 G4:2 A4 G4 F4 E4 D4 E4 F4 E4:.5 F4:.5 G4 C4 C4:.5 C4:.5 C4 C4:.5 D4:.5 E4:.5 F4:.5 G4:2 G4 D4 D4 F4 E4 D4 C4:2' },
   { id: 'twinkle', name: 'Twinkle, Twinkle', pic: 'star', bpm: 96, bar: 4, txt: 'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2' },
   { id: 'london', name: 'London Bridge', pic: 'bridge', bpm: 108, bar: 4, txt: 'G4:1.5 A4:.5 G4 F4 E4 F4 G4:2 D4 E4 F4:2 E4 F4 G4:2 G4:1.5 A4:.5 G4 F4 E4 F4 G4:2 D4:2 G4:2 E4 C4:3' },
@@ -32,13 +32,13 @@ const BUILT = [
   { id: 'ode', name: 'Ode to Joy', pic: 'sun', bpm: 108, bar: 4, txt: ode + 'E4:1.5 D4:.5 D4:2 ' + odeEnd + 'D4 D4 E4 C4 D4 E4:.5 F4:.5 E4 C4 D4 E4:.5 F4:.5 E4 D4 C4 D4 G3:2 ' + odeEnd },
   { id: 'bday', name: 'Happy Birthday', pic: 'cake', bpm: 96, bar: 3, pick: 1, txt: 'C4:.5 C4:.5 D4 C4 F4 E4:2 C4:.5 C4:.5 D4 C4 G4 F4:2 C4:.5 C4:.5 C5 A4 F4 E4 D4 Bb4:.5 Bb4:.5 A4 F4 G4 F4:2' },
   { g: 'Christmas', id: 'nick', name: 'Jolly Old Saint Nicholas', pic: 'hat', bpm: 112, bar: 4, txt: 'E4 E4 E4 E4 D4 D4 D4:2 C4 C4 C4 C4 E4:4 A3 A3 A3 A3 G3 G3 C4:2 D4 C4 D4 E4 D4:4 E4 E4 E4 E4 D4 D4 D4:2 C4 C4 C4 C4 E4:4 A3 A3 A3 A3 G3 G3 C4:2 D4 C4 D4 E4 C4:4' },
-  { id: 'jingle', name: 'Jingle Bells', pic: 'bell', bpm: 120, bar: 4, txt: jb + 'E4 D4 D4 E4 D4:2 G4:2 ' + jb + 'G4 G4 F4 D4 C4:4' },
+  { id: 'jingle', name: 'Jingle Bells', pic: 'bell', bpm: 120, bar: 4, txt: 'G3 E4 D4 C4 G3:3 G3:.5 G3:.5 G3 E4 D4 C4 A3:4 A3 F4 E4 D4 B3:4 G4 G4 F4 D4 E4:4 G3 E4 D4 C4 G3:4 G3 E4 D4 C4 A3:3 A3 A3 F4 E4 D4 G4 G4 G4 G4 A4 G4 F4 D4 C4:2 G4:2 ' + jb + 'E4 D4 D4 E4 D4:2 G4:2 ' + jb + 'G4 G4 F4 D4 C4:4' },
   { id: 'wen', name: 'Good King Wenceslas', pic: 'crown', bpm: 116, bar: 4, txt: 'C4 C4 C4 D4 C4 C4 G3:2 A3 G3 A3 B3 C4:2 C4:2 C4 C4 C4 D4 C4 C4 G3:2 A3 G3 A3 B3 C4:2 C4:2 G4 F4 E4 D4 E4 D4 C4:2 A3 G3 A3 B3 C4:2 C4:2 G3 G3 A3 B3 C4 C4 D4:2 G4 F4 E4 D4 C4:2 F4:2 C4:4' },
-  { id: 'wish', name: 'We Wish You a Merry Christmas', pic: 'tree', bpm: 116, bar: 3, pick: 1, txt: 'C4 F4 F4:.5 G4:.5 F4:.5 E4:.5 D4 D4 D4 G4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 C4 A4 A4:.5 Bb4:.5 A4:.5 G4:.5 F4 D4 C4:.5 C4:.5 D4 G4 E4 F4:2' },
+  { id: 'wish', name: 'We Wish You a Merry Christmas', pic: 'tree', bpm: 116, bar: 3, pick: 1, txt: 'C4 F4 F4:.5 G4:.5 F4:.5 E4:.5 D4 D4 D4 G4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 C4 A4 A4:.5 Bb4:.5 A4:.5 G4:.5 F4 D4 C4:.5 C4:.5 D4 G4 E4 F4:2 C4 F4 F4 F4 E4:2 E4 F4 E4 D4 C4:2 G4 A4 G4 F4 C5 C4 C4:.5 C4:.5 D4 G4 E4 F4:2 C4 F4 F4:.5 G4:.5 F4:.5 E4:.5 D4 D4 D4 G4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 C4 A4 A4:.5 Bb4:.5 A4:.5 G4:.5 F4 D4 C4:.5 C4:.5 D4 G4 E4 F4:2' },
   { id: 'silent', name: 'Silent Night', pic: 'moon', bpm: 84, bar: 3, txt: sn + sn + 'D5:2 D5 B4:3 C5:2 C5 G4:3 ' + sn2 + sn2 + 'D5:2 D5 F5:1.5 D5:.5 B4 C5:3 E5:3 C5 G4 E4 G4:1.5 F4:.5 D4 C4:3' },
-  { g: 'For when you’re bigger', id: 'canond', name: 'Canon in D', pic: 'leaf', bpm: 100, bar: 4, say: 'By Pachelbel, in its own key. Starts on a black key, F♯.', txt: 'F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5:2 C#5:2 B4:2 A4:2 G4:2 F#4:2 G4:2 E4:2 F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5:2 C#5:2 B4:2 A4:2 G4:2 F#4:2 G4:2 E4:2 D4:4' },
-  { id: 'minuet', free: 1, name: 'Minuet in G', pic: 'note', bpm: 104, bar: 3, txt: mi + 'F#4 G4:.5 A4:.5 B4:.5 G4:.5 A4:3 ' + mi + 'A4 B4:.5 A4:.5 G4:.5 F#4:.5 G4:3' },
-  { id: 'elise', free: 1, name: 'Für Elise', pic: 'note', bpm: 112, bar: 3, pick: 1, txt: elA + el + 'C5:.5 B4:.5 A4:3' }
+  { g: 'For when you’re bigger', id: 'canond', name: 'Canon in D', pic: 'leaf', bpm: 100, bar: 4, say: 'By Pachelbel, in its own key. Starts on a black key, F♯.', txt: 'F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5:2 C#5:2 B4:2 A4:2 G4:2 F#4:2 G4:2 E4:2 D5 F#5 A5 G5 F#5 D5 F#5 E5 D5 B4 D5 A5 G5 B5 A5 G5 F#5 D5 E5 C#5 D5 F#5 A5 A4 B4 G4 A4 F#4 D4 D5 D5 C#5 A5 F#5:.5 G5:.5 A5 F#5:.5 G5:.5 A5:.5 A4:.5 B4:.5 C#5:.5 D5:.5 E5:.5 F#5:.5 G5:.5 F#5 D5:.5 E5:.5 F#5 F#4:.5 G4:.5 A4:.5 B4:.5 A4:.5 G4:.5 A4:.5 F#4:.5 G4:.5 A4:.5 G4 B4:.5 A4:.5 G4 F#4:.5 E4:.5 F#4:.5 E4:.5 D4:.5 E4:.5 F#4:.5 G4:.5 A4:.5 B4:.5 G4 B4:.5 A4:.5 B4 C#5:.5 D5:.5 A4:.5 B4:.5 C#5:.5 D5:.5 E5:.5 F#5:.5 G5:.5 A5:.5 F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5:4' },
+  { id: 'minuet', free: 1, name: 'Minuet in G', pic: 'note', bpm: 104, bar: 3, txt: mi + 'F#4 G4:.5 A4:.5 B4:.5 G4:.5 A4:3 ' + mi + 'A4 B4:.5 A4:.5 G4:.5 F#4:.5 G4:3 B5 G5:.5 A5:.5 B5:.5 G5:.5 A5 D5:.5 E5:.5 F#5:.5 D5:.5 G5 E5:.5 F#5:.5 G5:.5 D5:.5 C#5 B4:.5 C#5:.5 A4 A4:.5 B4:.5 C#5:.5 D5:.5 E5:.5 F#5:.5 G5 F#5 E5 F#5 A4 C#5 D5:3 D5 G4:.5 F#4:.5 G4 E5 G4:.5 F#4:.5 G4 D5 C5 B4 A4:.5 G4:.5 F#4:.5 G4:.5 A4 D4:.5 E4:.5 F#4:.5 G4:.5 A4:.5 B4:.5 C5 B4 A4 B4:.5 D5:.5 G4 F#4 G4:3' },
+  { id: 'elise', free: 1, name: 'Für Elise', pic: 'note', bpm: 112, bar: 3, pick: 1, txt: elA + el + 'C5:.5 B4:.5 A4 r:.5 B4:.5 C5:.5 D5:.5 E5:1.5 G4:.5 F5:.5 E5:.5 D5:1.5 F4:.5 E5:.5 D5:.5 C5:1.5 E4:.5 D5:.5 C5:.5 B4 r:.5 E4:.5 ' + elA + el + 'C5:.5 B4:.5 A4:3' }
 ];
 function drill() { let i = 2, s = []; for (let k = 0; k < 16; k++) { let j; do j = clamp(i + Math.floor(Math.random() * 5) - 2, 0, 4); while (j === i); i = j; s.push('CDEFG'[i] + '4') } return s.join(' ') }
 function parse(txt) {
@@ -76,7 +76,8 @@ function load(fresh) {
 const REACH = .36, WORDS = { perfect: ['Wow!', 100], great: ['Great!', 85], good: ['Yes!', 65], miss: ['', 0] };
 function reset() { load(true); let n = S.bar; while (n * S.spb < 2.4) n += S.bar; Object.assign(G, { T: -n * S.spb, i: 0, wrong: 0, errs: [], word: null, sparks: [], beat: -99 }) }
 function range() { if (mic.ear) { const open = $('set').open; mic.ear.lo = open ? 40 : Math.max(36, S.lo - 10); mic.ear.hi = open ? 96 : Math.min(98, S.hi + 10) } }
-async function begin(tap) {
+async function begin() {
+  const tap = me.piano === 'screen';
   $('micNote').hidden = true; audio(); G.byMic = opt.mode !== 'watch' && !tap;
   if (G.byMic && !mic.on) {
     $('play').disabled = true; $('play').textContent = 'Turning on ears…';
@@ -131,7 +132,7 @@ function finish() {
 /* ---------- drawing ---------- */
 const cv = $('cv'), g = cv.getContext('2d'), BRASS = '#e9b44c'; let W = 0, H = 0, hitY = 0;
 function size() { const r = $('stage').getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); layout() }
-function layout() { if (!W) return; S.K = keyboard(S.lo, S.hi, W, H, me.mm); hitY = H - S.K.h - 34; bird.x = null }
+function layout() { if (!W) return; S.K = keyboard(S.lo, S.hi, W, H, me.mm); if (me.piano === 'real' && opt.mode !== 'watch') S.K.h = 0; hitY = H - (S.K.h ? S.K.h + 34 : 80); bird.x = null }
 const col = b => { const f = ((b % 1) + 1) % 1; return f < .02 || f > .98 ? IVORY : Math.abs(f - .5) < .02 ? '#ffcb3d' : '#6fe0d2' };
 function tile(x, y, w, h, c) { const r = Math.min(9, w * .2), t = h * .36; g.beginPath(); g.moveTo(x - w / 2 + r, y - h); g.lineTo(x + w / 2 - r, y - h); g.quadraticCurveTo(x + w / 2, y - h, x + w / 2, y - h + r); g.lineTo(x + w / 2, y - t); g.lineTo(x, y); g.lineTo(x - w / 2, y - t); g.lineTo(x - w / 2, y - h + r); g.quadraticCurveTo(x - w / 2, y - h, x - w / 2 + r, y - h); g.closePath(); if (c) { g.fillStyle = c; g.fill() } }
 const F = (px, big) => g.font = (big ? '600 ' : '800 ') + px + 'px ' + (big ? 'Fredoka,Nunito,sans-serif' : 'Nunito,system-ui,sans-serif');
@@ -141,7 +142,8 @@ function draw(now) {
   for (let b = Math.floor(T / S.spb), e = Math.ceil((T + 5) / S.spb); b <= e; b++) { const y = hitY - (b * S.spb - T) * pps, bar = (((b - S.pick) % S.bar) + S.bar) % S.bar === 0; g.fillStyle = bar ? '#fff5e04d' : '#fff5e01a'; g.fillRect(0, y - 1, W, bar ? 3 : 1) }
   // strings: they shake when their note is hit
   for (const k of K.keys) { const a = G.ring[k.m] ? Math.max(0, 1 - (now - G.ring[k.m]) / 900) : 0; g.strokeStyle = a ? '#ffe3a0' : '#e9b44c70'; g.lineWidth = a ? 3 : 1.5; g.beginPath(); g.moveTo(k.x, 0); if (a && !calm) for (let y = 0; y <= hitY; y += 12) g.lineTo(k.x + Math.sin(y / hitY * Math.PI) * Math.sin(now / 14) * a * a * 9, y); else g.lineTo(k.x, hitY); g.stroke() }
-  g.fillStyle = BRASS; g.fillRect(0, hitY + 6, W, 10); g.fillStyle = '#6d0b22'; g.fillRect(0, hitY + 16, W, 18);
+  g.fillStyle = BRASS; g.fillRect(0, hitY + 6, W, 10); g.fillStyle = '#6d0b22'; g.fillRect(0, hitY + 16, W, S.K.h ? 18 : 80);
+  if (!K.h && me.names) { g.fillStyle = IVORY; g.textAlign = 'center'; g.textBaseline = 'middle'; F(clamp(K.ww * .3, 14, 28)); for (const k of K.keys) if (S.used.has(k.m)) g.fillText(letter(k.m), k.x, hitY + 36) } // no keyboard on screen: name the lanes instead
   const next = S.notes.find(n => !n.r), th = Math.min(76, hitY * .17), tw = k => k.k ? Math.min(k.w * 1.1, 80) : Math.min(k.w * .8, 100);
   for (const k of K.keys) if (S.used.has(k.m)) { tile(k.x, hitY + 4, tw(k), th); g.strokeStyle = '#fff5e0a6'; g.lineWidth = 2; g.stroke() }
   g.textAlign = 'center'; g.textBaseline = 'middle'; let perch = null;
@@ -182,12 +184,14 @@ function tick(hi) { const c = audio(), t = c.currentTime, o = c.createOscillator
 function list() { $('hi').textContent = me.who ? 'Hi ' + me.who + '! Play your piano, or tap the keys.' : 'Play your piano, or tap the keys.'; $('list').innerHTML = all().map((s, i) => (s.g ? `<h2>${s.g}</h2>` : s === mine[0] ? '<h2>Your songs</h2>' : '') + `<button data-id="${esc(s.id)}" aria-pressed="${s === cur()}">${svg(PIC[s.pic] || PIC.note)}<b>${esc(s.name)}</b>${best[s.id] ? `<span role="img" aria-label="${starsFor(best[s.id].acc)} stars">${stars(starsFor(best[s.id].acc), 20)}</span>` : ''}</button>`).join('') }
 function pickUi() {
   $('ttl').textContent = cur().name; $('where').textContent = cur().say || 'It starts on ' + (S.notes[0].m === 60 ? 'middle C.' : letter(S.notes[0].m) + '.');
-  for (const k of ['mode', 'speed']) for (const b of $(k).children) b.setAttribute('aria-pressed', b.dataset.v == opt[k]); $('play').textContent = opt.mode === 'watch' ? 'Show me' : 'Play'; save();
+  for (const k of ['mode', 'speed']) for (const b of $(k).children) b.setAttribute('aria-pressed', b.dataset.v == opt[k]); $('play').textContent = opt.mode === 'watch' ? 'Show me' : 'Play'; for (const b of $('piano').children) b.setAttribute('aria-pressed', b.dataset.v === me.piano); $('piano').hidden = opt.mode === 'watch'; save();
 }
 $('list').onclick = e => { const b = e.target.closest('button'); if (!b) return; const again = opt.song === b.dataset.id; opt.song = b.dataset.id; reset(); G.T = 0; for (const x of $('list').querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); pickUi(); if (again && cur().mine) openEd(cur()) };
-$('mode').onclick = e => { const v = e.target.dataset.v; if (v) { opt.mode = v; $('micNote').hidden = true; pickUi() } };
+$('mode').onclick = e => { const v = e.target.dataset.v; if (v) { opt.mode = v; $('micNote').hidden = true; layout(); pickUi() } };
+$('piano').onclick = e => { const v = e.target.dataset.v; if (v) { me.piano = v; $('micNote').hidden = true; if (v === 'screen' && mic.on) stopMic(); saveMe(); layout(); pickUi() } };
+$('tapPlay').onclick = () => { me.piano = 'screen'; saveMe(); layout(); pickUi(); begin() };
 $('speed').onclick = e => { const v = e.target.dataset.v; if (v) { opt.speed = +v; reset(); G.T = 0; pickUi() } };
-$('play').onclick = () => begin(); $('tapPlay').onclick = () => begin(true); $('pause').onclick = pause; $('resume').onclick = () => carryOn();
+$('play').onclick = () => begin(); $('pause').onclick = pause; $('resume').onclick = () => carryOn();
 $('again1').onclick = $('again2').onclick = () => carryOn(true); $('quit1').onclick = $('quit2').onclick = home;
 $('fixLag').onclick = () => { me.lag = lagTo; save(); $('fixLag').hidden = true };
 
@@ -204,5 +208,5 @@ $('edSave').onclick = () => {
 $('edDel').onclick = () => { const b = $('edDel'), t = 'Tap again to delete'; if (b.textContent !== t) { b.textContent = t; setTimeout(() => b.textContent = 'Delete song', 3000); return } b.textContent = 'Delete song'; mine = mine.filter(s => s !== editing); disk.set('mine', mine); opt.song = 'three'; $('ed').close(); home() };
 const stageRO = new ResizeObserver(size); stageRO.observe($('stage')); home();
 playable(cv, (x, y) => S.K && keyAt(S.K, H, x, y), m => strike(m, G.T, 'touch'));
-APPS.songs = { root: $('app'), note: heardNote, pause, frame, range, leave() { if (G.state !== 'idle') home() }, enter() { size() }, refresh() { layout(); list() }, reload() { Object.assign(opt, START, store.get('opt', {})); best = store.get('best', {}); home() }, score() { const b = all().filter(s => best[s.id]); return { done: b.length, of: all().length, stars: b.reduce((a, s) => a + starsFor(best[s.id].acc), 0) } } };
+APPS.songs = { root: $('app'), note: heardNote, pause, frame, range, leave() { if (G.state !== 'idle') home() }, enter() { pickUi(); size() }, refresh() { layout(); list() }, reload() { $('micNote').hidden = true; Object.assign(opt, START, store.get('opt', {})); best = store.get('best', {}); home() }, score() { const b = all().filter(s => best[s.id]); return { done: b.length, of: all().length, stars: b.reduce((a, s) => a + starsFor(best[s.id].acc), 0) } } };
 }

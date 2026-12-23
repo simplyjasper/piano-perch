@@ -102,7 +102,7 @@ function keyboard(lo, hi, W, H, mm) {
   for (let m = a; m <= b; m++) { const k = isBlack(m); keys.push({ m, k, x: x0 + (k ? i * ww + SHIFT[m % 12] * u : (i + .5) * ww), w: k ? 13.7 * u : ww }); if (!k) i++ }
   return { keys, at: Object.fromEntries(keys.map(k => [k.m, k])), ww, x0, real, h: Math.min(H * .34, 150 * u) };
 }
-function drawKeys(g, K, W, H, now, flash, want, names, fingers) { // fingers: {midi: {f, side}} to show on the keys
+function drawKeys(g, K, W, H, now, flash, want, names, fingers) { if (!K.h) return; // fingers: {midi: {f, side}} to show on the keys
   const ky = H - K.h; g.fillStyle = INK; g.fillRect(0, ky, W, K.h); g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const pass of [false, true]) for (const k of K.keys) {
     if (k.k !== pass) continue; const f = flash[k.m], on = f && now - f.t < 320 || isHeld(k.m), h = k.k ? K.h * (K.cut || .63) : K.h - 2, w = want === k.m;
@@ -174,7 +174,7 @@ function addPlayer(name, colour, start) {
 function dropPlayer(id) { players.list = players.list.filter(p => p.id !== id); if (players.cur === id) players.cur = players.list[0]?.id || null; savePlayers(); try { for (const k of Object.keys(localStorage)) if (k.startsWith('pianoperch.' + id + '.')) localStorage.removeItem(k) } catch { } }
 
 /* ---------- settings: some belong to the device, some to the child ---------- */
-const DEVICE = { mm: guessMm(), lag: 40, tuning: 0 }, CHILD = { names: true, anyOct: false, hint: 'soon', hands: true, fingers: true }, me = {};
+const DEVICE = { mm: guessMm(), lag: 40, tuning: 0 }, CHILD = { names: true, anyOct: false, hint: 'soon', hands: true, fingers: true, piano: 'both' } /* piano: real, screen or both */, me = {};
 function loadMe() { Object.assign(me, DEVICE, disk.get('device', {}), CHILD, kidStore('me').get('me', {}), { who: player()?.name || '' }); mic.tuning = me.tuning; dressBird(player()?.colour || 'teal') }
 function saveMe() { me.tuning = mic.tuning; const pick = o => Object.fromEntries(Object.keys(o).map(k => [k, me[k]])); disk.set('device', pick(DEVICE)); kidStore('me').set('me', pick(CHILD)) }
 

@@ -24,8 +24,8 @@ const A = [
   { id: 'pets', name: 'Mary’s Lamb, two hands', pic: 'lamb', abc: 1, hands: { R: 59, L: 53 }, say: 'Left hand first, then right hand. Fingers 2, 3 and 4.', turns: [['bass', 'E D C D E E E2 D D D2 E E E2'], ['treble', 'E D C D E E E2 D D E D C2 C2'], ['bass', 'E D C D E E E2 D D D2 E E E2'], ['treble', 'E D C D E E E2 D D E D C2 C2']] },
   { id: 'march', name: 'Marching Feet', pic: 'shoe', abc: 1, say: 'Left hand first, then right hand. Five fingers, C to G.', turns: [['bass', 'C E G E F D G2 C E G E D F E2'], ['treble', 'G E C E F F D2 G E C E D G C2']] },
   { id: 'echo', name: 'Echo Mountain', pic: 'hill', abc: 1, say: 'Right hand calls, left hand echoes. Five fingers, C to G.', turns: [['treble', 'E G E2'], ['bass', 'E G E2'], ['treble', 'D F D2'], ['bass', 'D F D2'], ['treble', 'C E G F'], ['bass', 'C E G F'], ['treble', 'E D C2'], ['bass', 'E D C2']] },
-  { id: 'clair', name: 'Au clair de la lune', pic: 'moon', tune: 'C C C D E2 D2 C E D D C4 C C C D E2 D2 C E D D C4' },
-  { id: 'canon', name: 'Canon, easy', pic: 'leaf', abc: 1, say: 'By Pachelbel. Right hand starts, left hand takes over.', turns: [['treble', 'E2 D2 C2'], ['bass', 'B2 A2 G2 A2 B2'], ['treble', 'C2'], ['bass', 'B2 A2 G2 F2 E2 F2 G2'], ['treble', 'C4']] },
+  { id: 'clair', name: 'Au clair de la lune', pic: 'moon', tune: 'C C C D E2 D2 C E D D C4 C C C D E2 D2 C E D D C4 D D D D a2 a2 D C b a g4 C C C D E2 D2 C E D D C4' },
+  { id: 'canon', name: 'Canon, easy', pic: 'leaf', abc: 1, say: 'By Pachelbel. Right hand starts, left hand takes over.', turns: [['treble', 'E2 D2 C2'], ['bass', 'B2 A2 G2 A2 B2'], ['treble', 'C2'], ['bass', 'B2 A2 G2 F2 E2 F2 G2'], ['treble', 'C E G F E C E D C'], ['bass', 'A'], ['treble', 'C G F A G F E C D'], ['bass', 'B'], ['treble', 'C'], ['bass', 'A B G A F G E F A G B'], ['treble', 'E2 D2 C2'], ['bass', 'B2 A2 G2 A2 B2'], ['treble', 'C4']] },
   { id: 'twinkle', name: 'Twinkle, Twinkle', pic: 'star', tune: 'C C G G A A G2 F F E E D D C2 G G F F E E D2 G G F F E E D2 C C G G A A G2 F F E E D D C2' },
   { id: 'lightly', name: 'Lightly Row', pic: 'boat', tune: 'G E E2 F D D2 C D E F G G G2 G E E2 F D D2 C E G G C4 D D D D D E F2 E E E E E F G2 G E E2 F D D2 C E G G C4' },
   { id: 'mac', name: 'Old MacDonald', pic: 'barn', tune: 'F F F C D D C2 A A G G F4 F F F C D D C2 A A G G F4' },
@@ -42,8 +42,8 @@ const X = { notes: [], bars: 1, clefs: ['treble'], K: null };
 function compose() {
   const l = spec(), out = []; let bar = 0;
   if (l.tune || l.turns) { // turns: hands take a line each, the left an octave below
-    let b = 0; const turns = l.turns || [[opt.hand, l.tune]]; for (const [clef, line] of turns) for (const t of line.split(' ')) { const d = +(t[1] || 1); out.push({ m: midi('CDEFGAB'.indexOf(t[0]) + C4 - (clef === 'bass' ? 7 : 0)), d, bar: b >> 2, at: b % 4, clef }); b += d }
-    bar = b / 4; X.clefs = ['treble', 'bass'].filter(c => turns.some(t => t[0] === c));
+    let b = 0; const turns = l.turns || [[opt.hand, l.tune]]; for (const [clef, line] of turns) for (const t of line.split(' ')) { const d = +(t[1] || 1); const low = t[0] > 'Z'; out.push({ m: midi('CDEFGAB'.indexOf(t[0].toUpperCase()) + C4 - (clef === 'bass' ? 7 : 0) - (low ? 7 : 0)), d, bar: b >> 2, at: b % 4, clef: low ? 'bass' : clef }); b += d } // small letters lie below the tune's home octave
+    bar = b / 4; X.clefs = ['treble', 'bass'].filter(c => out.some(n => n.clef === c));
   } else {
     const ok = d => l.len.includes(d), all = [[1, 1, 1, 1], [2, 1, 1], [1, 1, 2], [2, 2], [4]].filter(p => p.every(ok)), pick = a => a[Math.floor(Math.random() * a.length)];
     const forms = l.len.map(d => pick(all.filter(p => p.includes(d))) || (d === 1 ? [1, 1, 1, 1] : d === 2 ? [2, 2] : [4])); while (forms.length < (l.len.join() === '4' ? 6 : 4)) forms.push(pick(all));
@@ -59,7 +59,8 @@ function compose() {
 const G = { state: 'idle', i: 0, page: 0, view: 0, turn: 0, since: 0, hint: false, flash: {}, sparks: [], word: null, happy: 0 }, BEAT = 800; // ms per counted beat
 function range() { if (mic.ear) { const o = $('set').open; mic.ear.lo = o ? 40 : Math.max(38, X.lo - 9); mic.ear.hi = o ? 96 : X.hi + 10 } }
 function reset() { compose(); Object.assign(G, { i: 0, page: 0, view: 0, turn: 0, since: performance.now(), hint: false, word: null, sparks: [], end: 0 }) }
-async function begin(tap) {
+async function begin() {
+  const tap = me.piano === 'screen';
   $('micNote').hidden = true; audio(); G.byMic = !tap;
   if (!tap && !mic.on) { $('play').disabled = true; $('play').textContent = 'Turning on ears…'; try { await startMic() } catch (e) { $('micWhy').textContent = micFail(e); $('micNote').hidden = false; return } finally { $('play').disabled = false; $('play').textContent = 'Play' } }
   if (tap && mic.on) stopMic(); reset(); ready();
@@ -95,8 +96,8 @@ const after = () => { const i = A.indexOf(cur()); return A[i + 1] && A[i + 1].id
 const cv = $('cv'), g = cv.getContext('2d'); let W = 0, H = 0, M = {};
 function size() { const r = $('stage').getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); layout() }
 function layout() { // sizes in staff spaces (s), then centred on the sheet
-  if (!W || !X.notes.length) return; X.K = keyboard(X.lo, X.hi, W, H, me.mm); const top = 68, h = H - X.K.h - top - 12, both = X.clefs.length > 1, rows = both ? 27.6 : 16.5;
-  const s = Math.min(h / rows, (W - 24) / 40, 30), y0 = top + (h - rows * s) / 2, t = y0 + (both ? 8.6 : 10) * s; bird.x = null;
+  if (!W || !X.notes.length) return; X.K = keyboard(X.lo, X.hi, W, H, me.mm); if (me.piano === 'real') X.K.h = 0; const top = 68, h = H - X.K.h - top - 12, both = X.clefs.length > 1, rows = both ? 27.6 : 16.5;
+  const s = Math.min(h / rows, (W - 24) / 40, X.K.h ? 30 : 42), y0 = top + (h - rows * s) / 2, t = y0 + (both ? 8.6 : 10) * s; bird.x = null;
   M = { s, top, h, x0: 12 + 1.2 * s, x1: W - 12 - 1.2 * s, base: { treble: t, bass: both ? t + 12.3 * s : t } };   // base = y of the bottom line
   M.first = M.x0 + 7.6 * s; M.bw = (M.x1 - M.first) / 2;
 }
@@ -112,7 +113,7 @@ function note(n, now, on) {
   // beat dots: one for each beat, filling in time once the note is played
   const by = M.base[n.clef] + 3.7 * s, r = clamp(s * .34, 5, 10), gap = r * 2.7, cx = x + w * s / 2; n.cx = cx;
   for (let i = 0; i < n.d; i++) { const full = n.r && now - n.hit >= i * BEAT, bx = cx + (i - (n.d - 1) / 2) * gap; g.beginPath(); g.arc(bx, by, r, 0, 7); g.fillStyle = full ? '#f2a81d' : '#fff'; g.fill(); g.strokeStyle = n.r ? '#b97a08' : '#b99c74'; g.lineWidth = 2; g.stroke() }
-  const abc = X.abc || (on && G.hint) || n.r, low = by + r + clamp(s * .95, 14, 24), fr = clamp(s * .62, 9, 15); if (me.fingers && n.f) fingerBadge(g, cx + (abc ? fr * 1.15 : 0), low, fr, n.f, n.side);
+  const abc = X.abc || (on && (G.hint || (!X.K.h && me.hint === 'always'))) || n.r, low = by + r + clamp(s * .95, 14, 24), fr = clamp(s * .62, 9, 15); if (me.fingers && n.f) fingerBadge(g, cx + (abc ? fr * 1.15 : 0), low, fr, n.f, n.side);
   if (abc) { g.font = '800 ' + clamp(s * 1.25, 18, 30) + 'px Nunito,system-ui,sans-serif'; g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(letter(n.m), cx - (me.fingers ? fr * 1.15 : 0), low) }
 }
 // Two bars show at a time: the one being played and the one after it, so she can always read ahead.
@@ -168,17 +169,19 @@ function list() { $('hi').textContent = me.who ? 'Hi ' + me.who + '! Play your p
 function pickUi() {
   const l = cur(), press = (id, f) => { for (const b of $(id).children) b.setAttribute('aria-pressed', f(b.dataset.v)) }; $('ttl').textContent = l.name; $('hand').hidden = !l.tune; $('mix').hidden = l.id !== 'mix';
   $('where').textContent = l.say || (opt.hand === 'treble' ? 'Right hand. Starts on ' + (X.notes[0].m === 60 ? 'middle C.' : letter(X.notes[0].m) + '.') : 'Left hand, low down. Starts on ' + letter(X.notes[0].m) + '.');
-  $('learn').innerHTML = [...new Set(X.notes.map(n => n.d))].sort().map(card).join(''); press('hand', v => v === opt.hand); press('mClef', v => v === opt.mix.clef); press('mN', v => +v === opt.mix.n); press('mLen', v => opt.mix.len.includes(+v)); save();
+  $('learn').innerHTML = [...new Set(X.notes.map(n => n.d))].sort().map(card).join(''); press('hand', v => v === opt.hand); press('piano', v => v === me.piano); press('mClef', v => v === opt.mix.clef); press('mN', v => +v === opt.mix.n); press('mLen', v => opt.mix.len.includes(+v)); save();
 }
 const redo = () => { reset(); pickUi() };
 $('list').onclick = e => { const b = e.target.closest('button'); if (!b) return; opt.lv = b.dataset.id; for (const x of $('list').querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); redo() };
+$('piano').onclick = e => { const v = e.target.dataset.v; if (v) { me.piano = v; $('micNote').hidden = true; if (v === 'screen' && mic.on) stopMic(); saveMe(); layout(); pickUi() } };
+$('tapPlay').onclick = () => { me.piano = 'screen'; saveMe(); layout(); pickUi(); begin() };
 $('hand').onclick = e => { const v = e.target.dataset.v; if (v) { opt.hand = v; redo(); list() } };
 $('mClef').onclick = e => { const v = e.target.dataset.v; if (v) { opt.mix.clef = v; redo() } }; $('mN').onclick = e => { const v = +e.target.dataset.v; if (v) { opt.mix.n = v; redo() } };
 $('mLen').onclick = e => { const v = +e.target.dataset.v, L = opt.mix.len; if (!v) return; const n = L.includes(v) ? L.filter(x => x !== v) : [...L, v].sort(); if (n.length) { opt.mix.len = n; redo() } };
-$('play').onclick = () => begin(); $('tapPlay').onclick = () => begin(true); $('pause').onclick = pause; $('resume').onclick = () => carryOn(); $('again1').onclick = $('again2').onclick = () => carryOn(true); $('quit1').onclick = $('quit2').onclick = home;
+$('play').onclick = () => begin(); $('pause').onclick = pause; $('resume').onclick = () => carryOn(); $('again1').onclick = $('again2').onclick = () => carryOn(true); $('quit1').onclick = $('quit2').onclick = home;
 $('nextL').onclick = () => { const l = after(); if (l) { opt.lv = l.id; save(); home(); ready() } };
 $('help').onclick = () => { const q = X.notes[G.i]; if (q) { G.hint = true; q.helped = true; pluck(q.m, .7) } };
 const stageRO = new ResizeObserver(size); stageRO.observe($('stage')); home();
 playable(cv, (x, y) => X.K && keyAt(X.K, H, x, y), strike);
-APPS.reading = { root: $('app'), note: heardNote, pause, frame, range, leave() { if (G.state !== 'idle') home() }, enter() { size() }, refresh() { layout(); list() }, reload() { Object.assign(opt, START(), store.get('opt', {})); best = store.get('best', {}); home() }, score() { const k = A.filter(l => l.id !== 'mix').flatMap(l => l.tune ? [l.id + '-treble', l.id + '-bass'] : [l.id]), b = k.filter(x => best[x] !== undefined); return { done: b.length, of: k.length, stars: b.reduce((a, x) => a + starsFor(best[x]), 0) } } };
+APPS.reading = { root: $('app'), note: heardNote, pause, frame, range, leave() { if (G.state !== 'idle') home() }, enter() { pickUi(); size() }, refresh() { layout(); list() }, reload() { $('micNote').hidden = true; Object.assign(opt, START(), store.get('opt', {})); best = store.get('best', {}); home() }, score() { const k = A.filter(l => l.id !== 'mix').flatMap(l => l.tune ? [l.id + '-treble', l.id + '-bass'] : [l.id]), b = k.filter(x => best[x] !== undefined); return { done: b.length, of: k.length, stars: b.reduce((a, x) => a + starsFor(best[x]), 0) } } };
 }
