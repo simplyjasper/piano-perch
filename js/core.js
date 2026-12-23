@@ -1,5 +1,5 @@
 // Piano Perch: shared parts. Storage, players, sound, microphone, life-size keyboard and the bird.
-// © 2026 Jasper Ang. All rights reserved.
+// © 2027 Jasper Ang. All rights reserved.
 const $ = i => document.getElementById(i), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const makeStore = p => ({ get(k, d) { try { return JSON.parse(localStorage.getItem(p + '.' + k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(p + '.' + k, JSON.stringify(v)) } catch { } } });
 const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];

@@ -1,5 +1,5 @@
 // Piano Perch: the listener.
-// © 2026 Jasper Ang. All rights reserved.
+// © 2027 Jasper Ang. All rights reserved.
 // Listens to a stream of audio samples and reports piano notes as they are struck.
 // 1. A short FFT every 512 samples finds the moment of each strike.
 // 2. About 95 ms later, the spectrum just before the strike is subtracted from the

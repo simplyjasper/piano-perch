@@ -1,5 +1,5 @@
 // Piano Perch: Read music. Notes on treble and bass clef staves that wait for the right key.
-// © 2026 Jasper Ang. All rights reserved.
+// © 2027 Jasper Ang. All rights reserved.
 {
 const $ = i => document.getElementById('r-' + i) || document.getElementById(i), store = kidStore('reading');
 // Music symbols are outlines from Bravura (Steinberg, SIL Open Font License 1.1), 250 units to a staff space.

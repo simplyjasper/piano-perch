@@ -1,5 +1,5 @@
 // Piano Perch: home page, players, tabs and the grown-ups' settings.
-// © 2026 Jasper Ang. All rights reserved.
+// © 2027 Jasper Ang. All rights reserved.
 {
 const show = (id, on) => { $(id).hidden = !on };
 const birdPic = (c, s = 48) => svg(BIRD(false, c), s), face = p => `<span class="face">${birdPic(p.colour, 34)}</span>`;

@@ -1,5 +1,5 @@
 // Piano Perch: Falling notes. Songs drop down the strings to the keyboard.
-// © 2026 Jasper Ang. All rights reserved.
+// © 2027 Jasper Ang. All rights reserved.
 {
 const $ = i => document.getElementById('s-' + i) || document.getElementById(i), store = kidStore('songs');
 /* ---------- songs: all traditional or long out of copyright ---------- */
