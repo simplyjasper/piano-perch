@@ -30,8 +30,9 @@ const A = [
   { id: 'twinkle', name: 'Twinkle, Twinkle', pic: 'star', tune: 'C C G G A A G2 F F E E D D C2 G G F F E E D2 G G F F E E D2 C C G G A A G2 F F E E D D C2' },
   { id: 'lightly', name: 'Lightly Row', pic: 'boat', tune: 'G E E2 F D D2 C D E F G G G2 G E E2 F D D2 C E G G C4 D D D D D E F2 E E E E E F G2 G E E2 F D D2 C E G G C4' },
   // the rest come from the song list in Falling notes; sig is the key signature
-  ...['buns', 'mac', 'oldman', 'london', 'jacques', 'row', 'ode', ['bday', 'F'], 'nick', 'jingle', 'wen', ['wish', 'F'], 'silent', ['canond', 'D'], ['minuet', 'G'], ['elise', '']].map(x => {
-    const [id, sig] = [].concat(x), o = SONGS.find(q => q.id === id), g = { buns: 'More songs', nick: 'Christmas', canond: 'For when you’re bigger' }[id];
+  ...['buns', 'mac', 'oldman', 'london', 'jacques', 'row', 'ode', ['bday', 'F'], 'nick', 'jingle', 'wen', ['wish', 'F'], 'silent', 'joy', ['deck', ''], ['manger', 'F'], ['xtree', 'F'], 'noel', ['faithful', 'F'], ['hark', 'F'], ['angels', 'F'], ['godrest', 'G'], ['kings', 'G'],
+    'lantern', 'packet', 'lion', 'xinnian', 'fengyang', 'molihua', ['canond', 'D'], ['minuet', 'G'], ['elise', '']].map(x => {
+    const [id, sig] = [].concat(x), o = SONGS.find(q => q.id === id), g = { buns: 'More songs', nick: 'Christmas', lantern: 'Chinese New Year', canond: 'For when you’re bigger' }[id];
     return { ...(g && { g }), id, name: o.name, pic: o.pic, say: o.say, song: o, sig: sig || 'C', abc: sig !== undefined };   // letters show where there are sharps or flats
   }),
   { g: 'Make your own', id: 'mix', name: 'My mix', pic: 'gift', say: 'Choose what to practise.' }
@@ -205,7 +206,7 @@ function frame(now) { // called by the page while this half is open
 /* ---------- controls ---------- */
 const icon = l => l.pic ? svg(PIC[l.pic]) : `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fff"/><g transform="translate(${l.t && l.b ? 3 : l.t ? 14 : 10},${l.t ? 30 : 17}) scale(${l.t && l.b ? .018 : l.t ? .024 : .036},${l.t && l.b ? -.018 : l.t ? -.024 : -.036})"><path d="${GL[l.t ? 'treble' : 'bass']}" fill="${l.t ? '#a01735' : '#13756d'}"/></g>${l.t && l.b ? `<g transform="translate(23,17) scale(.029,-.029)"><path d="${GL.bass}" fill="#13756d"/></g>` : ''}</svg>`;
 const card = d => `<div><svg viewBox="-250 -1000 ${d >= 4 ? 922 : 1000} 1200"><path transform="scale(1,-1)" d="${GL[HEAD(d)]}"/>${d < 4 ? '<path d="M280-40V-875" stroke="#2a0a14" stroke-width="32"/>' : ''}${d === .5 ? `<path transform="translate(264,-875) scale(1,-1)" d="${GL.flagUp}"/>` : ''}${DOTTED(d) ? '<circle cx="430" cy="-60" r="58"/>' : ''}</svg>${LEN[d][0]}<small>${LEN[d][1]}</small></div>`;
-const SETS = { 'Right hand': 'first', 'Left hand': 'first', 'Both hands': 'first', Tunes: 'tunes', 'More songs': 'more', Christmas: 'xmas', 'For when you’re bigger': 'big', 'Make your own': 'mix' };
+const SETS = { 'Right hand': 'first', 'Left hand': 'first', 'Both hands': 'first', Tunes: 'tunes', 'More songs': 'more', Christmas: 'xmas', 'Chinese New Year': 'cny', 'For when you’re bigger': 'big', 'Make your own': 'mix' };
 { let g = ''; for (const l of A) l.set = g = SETS[l.g] || g }
 // Which hands a level uses. The short tunes can be played by either hand.
 function handsOf(l) {
@@ -215,7 +216,7 @@ function handsOf(l) {
 }
 const top3 = l => Math.max(...(l.tune ? [best[l.id + '-treble'], best[l.id + '-bass']] : [best[l.id]]).map(x => x ?? -1));
 const lib = makeLibrary({ part: 'reading', root: $('app'), side: $('side'), pane: $('list'), all: 'All music',
-  sets: [['first', 'First steps', icon(A[0]), '#dff3ef'], ['tunes', 'Tunes', svg(PIC.lamb), '#fff0b8'], ['more', 'More songs', svg(PIC.boat), '#ffe0c7'], ['xmas', 'Christmas', svg(PIC.tree), '#d8f0dc'], ['big', 'For when you’re bigger', svg(PIC.note), '#e6defa'], ['mix', 'Make your own', svg(PIC.gift), '#ffdbe3']],
+  sets: [['first', 'First steps', icon(A[0]), '#dff3ef'], ['tunes', 'Tunes', svg(PIC.lamb), '#fff0b8'], ['more', 'More songs', svg(PIC.boat), '#ffe0c7'], ['xmas', 'Christmas', svg(PIC.tree), '#d8f0dc'], ['cny', 'Chinese New Year', svg(PIC.lantern), '#ffd9c9'], ['big', 'For when you’re bigger', svg(PIC.note), '#e6defa'], ['mix', 'Make your own', svg(PIC.gift), '#ffdbe3']],
   items: () => A.map(l => ({ id: l.id, name: l.name, pic: icon(l), set: l.set, hands: handsOf(l), stars: l.id !== 'mix' && top3(l) >= 0 ? starsFor(top3(l)) : 0 })),
   now: () => ({ id: cur().id, name: cur().name, pic: icon(cur()) }) });
 const shelf = () => $('app').classList.contains('shelf'), list = () => { if (shelf()) lib.render() };
