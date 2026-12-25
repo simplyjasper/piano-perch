@@ -9,6 +9,7 @@
 - **Your piano or the screen's:** play a real piano, heard through the microphone, with the screen keys hidden. Or use the keys on the screen, or both
 - **Hands ready:** before each song it shows which finger goes on which key, and the child tries each one. Finger numbers stay on the notes
 - **Life-size keys** that can be matched to your own piano
+- **One hand or two:** every song shows which hands it needs, and the library can show only one-hand or two-hand songs
 - **Made for each child:** their name, their own colour of bird and a starting level. Siblings keep separate stars on one device
 - **Add your own songs** by typing the notes
 - No sign-up, no ads, no tracking. Sound is checked on the device and never recorded or sent
@@ -45,6 +46,7 @@ No build step is needed. The microphone only works on a secure (`https://`) addr
 | `js/core.js` | Players, saving, sound, microphone, keyboard and the bird |
 | `js/hands.js` | Finger numbers, and the step that shows where hands go |
 | `js/falling.js` | Falling notes, and its songs |
+| `js/library.js` | The song library: sets, cards, and the one-hand or two-hands filter |
 | `js/reading.js` | Read music, and its levels and tunes |
 | `js/app.js` | Home page, navigation, player and settings dialogs |
 | `fonts/` | Fredoka and Nunito, with the licences for these and for Bravura |

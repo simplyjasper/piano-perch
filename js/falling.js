@@ -189,12 +189,20 @@ function frame(now) { // called by the page while this half is open
 function tick(hi) { const c = audio(), t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.frequency.value = hi ? 1900 : 1400; g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + .06); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .07) }
 
 /* ---------- controls ---------- */
-function list() { $('hi').textContent = me.who ? 'Hi ' + me.who + '! Play your piano, or tap the keys.' : 'Play your piano, or tap the keys.'; $('list').innerHTML = all().map((s, i) => (s.g ? `<h2>${s.g}</h2>` : s === mine[0] ? '<h2>Your songs</h2>' : '') + `<button data-id="${esc(s.id)}" aria-pressed="${s === cur()}">${svg(PIC[s.pic] || PIC.note)}<b>${esc(s.name)}</b>${best[s.id] ? `<span role="img" aria-label="${starsFor(best[s.id].acc)} stars">${stars(starsFor(best[s.id].acc), 20)}</span>` : ''}</button>`).join('') }
+const setOf = (() => { const o = {}; let g = ''; for (const s of BUILT) o[s.id] = g = { 'Start here': 'start', Next: 'next', Christmas: 'xmas', 'For when you’re bigger': 'big' }[s.g] || g; return s => o[s.id] || 'mine' })();
+const lib = makeLibrary({ part: 'songs', root: $('app'), side: $('side'), pane: $('list'), all: 'All songs',
+  sets: [['start', 'Start here', svg(PIC.hand), '#ffe0c7'], ['next', 'Next', svg(PIC.star), '#fff0b8'], ['xmas', 'Christmas', svg(PIC.tree), '#d8f0dc'], ['big', 'For when you’re bigger', svg(PIC.note), '#e6defa'], ['mine', 'My songs', svg(PIC.gift), '#ffdbe3']],
+  items: () => all().map(s => ({ id: s.id, name: s.name, pic: svg(PIC[s.pic] || PIC.note), set: setOf(s), hands: songHands(s), stars: best[s.id] ? starsFor(best[s.id].acc) : 0 })),
+  now: () => { const s = cur(); return { id: s.id, name: s.name, pic: svg(PIC[s.pic] || PIC.note) } },
+  extra: set => !set || set === 'mine' ? `<button class="btn ghost addSong" data-add>${LICON.plus}Add a song</button>` : '' });
+$('list').addEventListener('click', e => { if (e.target.closest('[data-add]')) openEd() });
+const shelf = () => $('app').classList.contains('shelf'), list = () => { if (shelf()) lib.render() };
 function pickUi() {
+  $('hnd').innerHTML = handLine(songHands(cur())); $('change').hidden = !cur().mine;
   $('ttl').textContent = cur().name; $('where').textContent = cur().say || 'It starts on ' + (S.notes[0].m === 60 ? 'middle C.' : letter(S.notes[0].m) + '.');
   for (const k of ['mode', 'speed']) for (const b of $(k).children) b.setAttribute('aria-pressed', b.dataset.v == opt[k]); $('play').textContent = opt.mode === 'watch' ? 'Show me' : 'Play'; for (const b of $('piano').children) b.setAttribute('aria-pressed', b.dataset.v === me.piano); save();
 }
-$('list').onclick = e => { const b = e.target.closest('button'); if (!b) return; const again = opt.song === b.dataset.id; opt.song = b.dataset.id; reset(); G.T = 0; for (const x of $('list').querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); pickUi(); if (again && cur().mine) openEd(cur()) };
+$('back').onclick = $('quit1').onclick = $('quit2').onclick = () => goTo('songs'); $('change').onclick = () => openEd(cur());
 $('mode').onclick = e => { const v = e.target.dataset.v; if (v) { opt.mode = v; $('micNote').hidden = true; layout(); pickUi() } };
 $('piano').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v) { me.piano = v; $('micNote').hidden = true; if (v === 'screen' && mic.on) stopMic(); saveMe(); layout(); pickUi() } };
 $('pagePlay').onclick = () => begin(true);
@@ -206,21 +214,22 @@ cv.addEventListener('pointerdown', () => { if (G.state === 'run' && byPage() && 
 $('tapPlay').onclick = () => { me.piano = 'screen'; saveMe(); layout(); pickUi(); begin() };
 $('speed').onclick = e => { const v = e.target.dataset.v; if (v) { opt.speed = +v; reset(); G.T = 0; pickUi() } };
 $('play').onclick = () => begin(); $('pause').onclick = pause; $('resume').onclick = () => carryOn();
-$('again1').onclick = $('again2').onclick = () => carryOn(true); $('quit1').onclick = $('quit2').onclick = home;
+$('again1').onclick = $('again2').onclick = () => carryOn(true);
 $('fixLag').onclick = () => { me.lag = lagTo; save(); $('fixLag').hidden = true };
 
 let editing = null;
 function openEd(s) { editing = s || null; const d = s || disk.get('draft', {}); $('edH').textContent = s ? 'Change song' : 'Add a song'; $('edName').value = d.name || ''; $('edBpm').value = d.bpm || 90; $('edBar').value = d.bar || 4; $('edTxt').value = d.txt || ''; $('edErr').textContent = ''; $('edDel').hidden = !s; $('ed').showModal() }
 const form = () => ({ name: $('edName').value.trim(), bpm: +$('edBpm').value, bar: +$('edBar').value, txt: $('edTxt').value });
 $('ed').addEventListener('input', () => { if (!editing) disk.set('draft', form()) });
-$('addSong').onclick = () => openEd();
 $('edSave').onclick = () => {
   const f = form(); try { if (!f.name) throw Error('Give the song a name.'); if (!(f.bpm >= 30 && f.bpm <= 240)) throw Error('Beats per minute must be from 30 to 240.'); parse(f.txt) } catch (e) { $('edErr').textContent = e.message; return }
   if (editing) { Object.assign(editing, f); delete best[editing.id] } else { f.id = 'my' + Date.now(); f.mine = true; mine.push(f); disk.set('draft', {}) }
-  disk.set('mine', mine); opt.song = editing ? editing.id : f.id; $('ed').close(); home();
+  disk.set('mine', mine); opt.song = editing ? editing.id : f.id; $('ed').close(); home(); goTo('songs/' + opt.song);
 };
-$('edDel').onclick = () => { const b = $('edDel'), t = 'Tap again to delete'; if (b.textContent !== t) { b.textContent = t; setTimeout(() => b.textContent = 'Delete song', 3000); return } b.textContent = 'Delete song'; mine = mine.filter(s => s !== editing); disk.set('mine', mine); opt.song = 'three'; $('ed').close(); home() };
+$('edDel').onclick = () => { const b = $('edDel'), t = 'Tap again to delete'; if (b.textContent !== t) { b.textContent = t; setTimeout(() => b.textContent = 'Delete song', 3000); return } b.textContent = 'Delete song'; mine = mine.filter(s => s !== editing); disk.set('mine', mine); opt.song = 'three'; $('ed').close(); home(); goTo('songs') };
 const stageRO = new ResizeObserver(size); stageRO.observe($('stage')); home();
 playable(cv, (x, y) => S.K && keyAt(S.K, H, x, y), m => strike(m, G.T, 'touch'));
-APPS.songs = { root: $('app'), note: heardNote, pause, frame, range, leave() { if (G.state !== 'idle') home() }, enter() { flats = S.flats; pickUi(); size() }, refresh() { layout(); list() }, reload() { $('micNote').hidden = true; Object.assign(opt, START, store.get('opt', {})); best = store.get('best', {}); home() }, score() { const b = all().filter(s => best[s.id]); return { done: b.length, of: all().length, stars: b.reduce((a, s) => a + starsFor(best[s.id].acc), 0) } } };
+APPS.songs = { root: $('app'), note: heardNote, pause, frame, range, leave() { if (G.state !== 'idle') home() }, enter() { flats = S.flats; pickUi(); size() }, refresh() { layout(); list() }, shelf() { $('app').classList.add('shelf'); home(); lib.show() },
+  pick(id) { if (!all().some(s => s.id === id)) return false; if (!shelf() && opt.song === id) return true; opt.song = id; $('app').classList.remove('shelf'); home(); return true },
+  reload() { lib.reload(); $('micNote').hidden = true; Object.assign(opt, START, store.get('opt', {})); best = store.get('best', {}); home() }, score() { const b = all().filter(s => best[s.id]); return { done: b.length, of: all().length, stars: b.reduce((a, s) => a + starsFor(best[s.id].acc), 0) } } };
 }

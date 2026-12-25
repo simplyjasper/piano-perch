@@ -6,16 +6,21 @@ const birdPic = (c, s = 48) => svg(BIRD(false, c), s), face = p => `<span class=
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
 /* ---------- moving between home, Falling notes and Read music ---------- */
-function open(t) {
+// #songs is the library, #songs/mary is one song. The back button and a swipe back both work.
+function open(t, id) {
   if (!APPS[t] || !player()) { if (APPS[t]) history.replaceState(null, '', '#home'); t = 'home' }
-  if (t === tab) return; liftAll(); Hands.close(false); APPS[tab]?.leave(); tab = t; show('home', t === 'home');
-  for (const k in APPS) { $('tab-' + k).setAttribute('aria-current', k === t ? 'page' : 'false'); APPS[k].root.hidden = k !== t }
-  document.documentElement.style.setProperty('--main', t === 'reading' ? '#13756d' : '#a01735'); document.title = { home: 'Piano Perch', songs: 'Falling notes, Piano Perch', reading: 'Read music, Piano Perch' }[t];
-  if (t === 'home') { home(); $('home').scrollTop = 0 } else APPS[t].enter();
+  if (t !== tab) {
+    liftAll(); Hands.close(false); APPS[tab]?.leave(); tab = t; show('home', t === 'home'); $('tab-home').setAttribute('aria-current', t === 'home' ? 'page' : 'false');
+    for (const k in APPS) { $('tab-' + k).setAttribute('aria-current', k === t ? 'page' : 'false'); APPS[k].root.hidden = k !== t }
+    document.documentElement.style.setProperty('--main', t === 'reading' ? '#13756d' : '#a01735'); document.title = { home: 'Piano Perch', songs: 'Falling notes, Piano Perch', reading: 'Read music, Piano Perch' }[t];
+    if (t === 'home') { home(); $('home').scrollTop = 0 } else APPS[t].enter();
+  }
+  if (t !== 'home' && !(id && APPS[t].pick(id))) { Hands.close(false); APPS[t].shelf() }
 }
-const route = () => open(location.hash.slice(1));
+const route = () => { const [t, id] = location.hash.slice(1).split('/'); open(t, id) };
 addEventListener('hashchange', route);
-for (const a of document.querySelectorAll('[data-go]')) a.addEventListener('click', e => { if (!player()) { e.preventDefault(); wanted = a.dataset.go; editPlayer(null, $('firstName')?.value) } });
+goTo = h => { if (location.hash.slice(1) !== h) location.hash = h; route() };
+for (const a of document.querySelectorAll('[data-go]')) a.addEventListener('click', e => { e.preventDefault(); if (a.dataset.go !== 'home' && !player()) { wanted = a.dataset.go; editPlayer(null, $('firstName')?.value) } else goTo(a.dataset.go) });
 let wanted = '';
 
 /* ---------- home ---------- */
@@ -29,7 +34,7 @@ function home() {
 function badge() { const p = player(); show('whoBtn', !!p); if (p) $('whoBtn').innerHTML = face(p) + `<span>${esc(p.name)}</span><b>${svg(STAR('#f2a81d'), 18)}${APPS.songs.score().stars + APPS.reading.score().stars}</b>` }
 $('whoBox').onclick = e => { const b = e.target.closest('button'); if (b?.dataset.pick) pick(b.dataset.pick); else if (b && 'add' in b.dataset) { wanted = ''; editPlayer(null) } };
 $('whoBox').addEventListener('submit', e => { e.preventDefault(); wanted = 'songs'; editPlayer(null, $('firstName').value) });
-function pick(id) { players.cur = id; savePlayers(); loadMe(); for (const k in APPS) APPS[k].reload(); home() }
+function pick(id) { players.cur = id; savePlayers(); loadMe(); for (const k in APPS) APPS[k].reload(); home(); if (APPS[tab]) goTo(tab) }
 
 /* ---------- players ---------- */
 let editing = null;
@@ -47,9 +52,9 @@ function editPlayer(p, name = '') {
 $('pfForm').addEventListener('submit', e => {
   e.preventDefault(); const f = new FormData($('pfForm')), name = $('pfName').value.trim(); if (!name) { $('pfErr').textContent = 'Type a name first.'; $('pfName').focus(); return }
   if (editing) { editing.name = name; editing.colour = f.get('bird'); savePlayers(); pick(players.cur) } else pick(addPlayer(name, f.get('bird'), f.get('start')).id);
-  $('pf').close(); if (!editing && wanted) location.hash = wanted; wanted = '';
+  $('pf').close(); if (!editing && wanted) goTo(wanted); wanted = '';
 });
-$('pfDel').onclick = () => { const b = $('pfDel'), sure = 'Tap again to remove ' + editing.name + ' and their stars'; if (b.textContent !== sure) { b.textContent = sure; return } dropPlayer(editing.id); $('pf').close(); pick(players.cur); if (!player()) location.hash = 'home' };
+$('pfDel').onclick = () => { const b = $('pfDel'), sure = 'Tap again to remove ' + editing.name + ' and their stars'; if (b.textContent !== sure) { b.textContent = sure; return } dropPlayer(editing.id); $('pf').close(); pick(players.cur); if (!player()) goTo('home') };
 
 /* ---------- settings ---------- */
 const say = () => { $('micBtn').textContent = mic.on ? 'Turn off mic' : 'Turn on mic'; $('heard').textContent = '–'; $('heardSay').textContent = mic.on ? 'Listening. Play any key.' : 'Turn on the mic, then play any key.' };
@@ -75,5 +80,5 @@ for (const el of document.querySelectorAll('[data-bird]')) el.innerHTML = BIRD('
 route(); badge();
 // the star count changes when a round ends, so refresh the badge whenever the top bar returns
 new MutationObserver(badge).observe($('s-app'), { attributes: true, attributeFilter: ['class'] }); new MutationObserver(badge).observe($('r-app'), { attributes: true, attributeFilter: ['class'] });
-function frame(now) { if (Hands.open) Hands.frame(now); else APPS[tab]?.frame(now); requestAnimationFrame(frame) } requestAnimationFrame(frame);
+function frame(now) { if (Hands.open) Hands.frame(now); else if (APPS[tab] && !APPS[tab].root.classList.contains('shelf')) APPS[tab].frame(now); requestAnimationFrame(frame) } requestAnimationFrame(frame);
 }

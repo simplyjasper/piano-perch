@@ -205,14 +205,27 @@ function frame(now) { // called by the page while this half is open
 /* ---------- controls ---------- */
 const icon = l => l.pic ? svg(PIC[l.pic]) : `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fff"/><g transform="translate(${l.t && l.b ? 3 : l.t ? 14 : 10},${l.t ? 30 : 17}) scale(${l.t && l.b ? .018 : l.t ? .024 : .036},${l.t && l.b ? -.018 : l.t ? -.024 : -.036})"><path d="${GL[l.t ? 'treble' : 'bass']}" fill="${l.t ? '#a01735' : '#13756d'}"/></g>${l.t && l.b ? `<g transform="translate(23,17) scale(.029,-.029)"><path d="${GL.bass}" fill="#13756d"/></g>` : ''}</svg>`;
 const card = d => `<div><svg viewBox="-250 -1000 ${d >= 4 ? 922 : 1000} 1200"><path transform="scale(1,-1)" d="${GL[HEAD(d)]}"/>${d < 4 ? '<path d="M280-40V-875" stroke="#2a0a14" stroke-width="32"/>' : ''}${d === .5 ? `<path transform="translate(264,-875) scale(1,-1)" d="${GL.flagUp}"/>` : ''}${DOTTED(d) ? '<circle cx="430" cy="-60" r="58"/>' : ''}</svg>${LEN[d][0]}<small>${LEN[d][1]}</small></div>`;
-function list() { $('hi').textContent = me.who ? 'Hi ' + me.who + '! Play your piano, or tap the keys.' : 'Play your piano, or tap the keys.'; $('list').innerHTML = A.map(l => { const b = best[key(l)]; return (l.g ? `<h2>${l.g}</h2>` : '') + `<button data-id="${l.id}" aria-pressed="${l === cur()}">${icon(l)}<b>${l.name}</b>${b !== undefined && l.id !== 'mix' ? `<span role="img" aria-label="${starsFor(b)} stars">${stars(starsFor(b), 20)}</span>` : ''}</button>` }).join('') }
+const SETS = { 'Right hand': 'first', 'Left hand': 'first', 'Both hands': 'first', Tunes: 'tunes', 'More songs': 'more', Christmas: 'xmas', 'For when you’re bigger': 'big', 'Make your own': 'mix' };
+{ let g = ''; for (const l of A) l.set = g = SETS[l.g] || g }
+// Which hands a level uses. The short tunes can be played by either hand.
+function handsOf(l) {
+  if (l.song) return songHands(l.song); if (l.turns) return { L: l.turns.filter(t => t[0] === 'bass').join().match(/[A-G]/g).length, R: l.turns.filter(t => t[0] === 'treble').join().match(/[A-G]/g).length };
+  if (l.tune) { const low = l.tune.match(/[a-g]/g)?.length; return low ? { L: low, R: l.tune.match(/[A-G]/g).length } : { either: true } }
+  if (l.id === 'mix') return { L: +(opt.mix.clef !== 'treble'), R: +(opt.mix.clef !== 'bass') }; return { L: l.b ? 9 : 0, R: l.t ? 9 : 0 };
+}
+const top3 = l => Math.max(...(l.tune ? [best[l.id + '-treble'], best[l.id + '-bass']] : [best[l.id]]).map(x => x ?? -1));
+const lib = makeLibrary({ part: 'reading', root: $('app'), side: $('side'), pane: $('list'), all: 'All music',
+  sets: [['first', 'First steps', icon(A[0]), '#dff3ef'], ['tunes', 'Tunes', svg(PIC.lamb), '#fff0b8'], ['more', 'More songs', svg(PIC.boat), '#ffe0c7'], ['xmas', 'Christmas', svg(PIC.tree), '#d8f0dc'], ['big', 'For when you’re bigger', svg(PIC.note), '#e6defa'], ['mix', 'Make your own', svg(PIC.gift), '#ffdbe3']],
+  items: () => A.map(l => ({ id: l.id, name: l.name, pic: icon(l), set: l.set, hands: handsOf(l), stars: l.id !== 'mix' && top3(l) >= 0 ? starsFor(top3(l)) : 0 })),
+  now: () => ({ id: cur().id, name: cur().name, pic: icon(cur()) }) });
+const shelf = () => $('app').classList.contains('shelf'), list = () => { if (shelf()) lib.render() };
 function pickUi() {
-  const l = cur(), press = (id, f) => { for (const b of $(id).children) b.setAttribute('aria-pressed', f(b.dataset.v)) }; $('ttl').textContent = l.name; $('hand').hidden = !l.tune; $('mix').hidden = l.id !== 'mix';
+  const l = cur(), press = (id, f) => { for (const b of $(id).children) b.setAttribute('aria-pressed', f(b.dataset.v)) }; $('ttl').textContent = l.name; $('hand').hidden = !l.tune; $('mix').hidden = l.id !== 'mix'; $('hnd').innerHTML = handLine(X.notes[0].side ? countHands(X.notes) : handsOf(l));
   $('where').textContent = l.say || (l.song ? 'It starts on ' + (X.notes[0].m === 60 ? 'middle C.' : letter(X.notes[0].m) + '.') : opt.hand === 'treble' ? 'Right hand. Starts on ' + (X.notes[0].m === 60 ? 'middle C.' : letter(X.notes[0].m) + '.') : 'Left hand, low down. Starts on ' + letter(X.notes[0].m) + '.');
   $('learn').classList.toggle('many', new Set(X.notes.map(n => n.d)).size > 3); $('learn').innerHTML = [...new Set(X.notes.map(n => n.d))].sort().map(card).join(''); press('hand', v => v === opt.hand); press('piano', v => v === me.piano); press('mClef', v => v === opt.mix.clef); press('mN', v => +v === opt.mix.n); press('mLen', v => opt.mix.len.includes(+v)); save();
 }
 const redo = () => { reset(); pickUi() };
-$('list').onclick = e => { const b = e.target.closest('button'); if (!b) return; opt.lv = b.dataset.id; for (const x of $('list').querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); redo() };
+$('back').onclick = $('quit1').onclick = $('quit2').onclick = () => goTo('reading');
 $('piano').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v) { me.piano = v; $('micNote').hidden = true; if (v === 'screen' && mic.on) stopMic(); saveMe(); layout(); pickUi() } };
 $('pagePlay').onclick = () => begin(true);
 $('keys').onclick = async () => { // hide or show the keys without leaving the song
@@ -224,10 +237,12 @@ $('tapPlay').onclick = () => { me.piano = 'screen'; saveMe(); layout(); pickUi()
 $('hand').onclick = e => { const v = e.target.dataset.v; if (v) { opt.hand = v; redo(); list() } };
 $('mClef').onclick = e => { const v = e.target.dataset.v; if (v) { opt.mix.clef = v; redo() } }; $('mN').onclick = e => { const v = +e.target.dataset.v; if (v) { opt.mix.n = v; redo() } };
 $('mLen').onclick = e => { const v = +e.target.dataset.v, L = opt.mix.len; if (!v) return; const n = L.includes(v) ? L.filter(x => x !== v) : [...L, v].sort(); if (n.length) { opt.mix.len = n; redo() } };
-$('play').onclick = () => begin(); $('pause').onclick = pause; $('resume').onclick = () => carryOn(); $('again1').onclick = $('again2').onclick = () => carryOn(true); $('quit1').onclick = $('quit2').onclick = home;
-$('nextL').onclick = () => { const l = after(); if (l) { opt.lv = l.id; save(); home(); ready() } };
+$('play').onclick = () => begin(); $('pause').onclick = pause; $('resume').onclick = () => carryOn(); $('again1').onclick = $('again2').onclick = () => carryOn(true);
+$('nextL').onclick = () => { const l = after(); if (l) { opt.lv = l.id; save(); history.replaceState(null, '', '#reading/' + l.id); home(); ready() } };
 $('help').onclick = () => { const q = X.notes[G.i]; if (q) { G.hint = true; q.helped = true; pluck(q.m, .7) } };
 const stageRO = new ResizeObserver(size); stageRO.observe($('stage')); home();
 playable(cv, (x, y) => X.K && keyAt(X.K, H, x, y), strike);
-APPS.reading = { root: $('app'), note: heardNote, pause, frame, range, leave() { if (G.state !== 'idle') home() }, enter() { flats = X.flats; pickUi(); size() }, refresh() { layout(); list() }, reload() { $('micNote').hidden = true; Object.assign(opt, START(), store.get('opt', {})); best = store.get('best', {}); home() }, score() { const k = A.filter(l => l.id !== 'mix').flatMap(l => l.tune ? [l.id + '-treble', l.id + '-bass'] : [l.id]), b = k.filter(x => best[x] !== undefined); return { done: b.length, of: k.length, stars: b.reduce((a, x) => a + starsFor(best[x]), 0) } } };
+APPS.reading = { root: $('app'), note: heardNote, pause, frame, range, leave() { if (G.state !== 'idle') home() }, enter() { flats = X.flats; pickUi(); size() }, refresh() { layout(); list() }, shelf() { $('app').classList.add('shelf'); home(); lib.show() },
+  pick(id) { if (!A.some(l => l.id === id)) return false; if (!shelf() && opt.lv === id) return true; opt.lv = id; $('app').classList.remove('shelf'); home(); return true },
+  reload() { lib.reload(); $('micNote').hidden = true; Object.assign(opt, START(), store.get('opt', {})); best = store.get('best', {}); home() }, score() { const k = A.filter(l => l.id !== 'mix').flatMap(l => l.tune ? [l.id + '-treble', l.id + '-bass'] : [l.id]), b = k.filter(x => best[x] !== undefined); return { done: b.length, of: k.length, stars: b.reduce((a, x) => a + starsFor(best[x]), 0) } } };
 }
