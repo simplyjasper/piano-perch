@@ -120,16 +120,16 @@ function keyAt(K, H, x, y) { const ky = H - K.h; if (y < ky) return null; return
 
 /* ---------- the bird, and small pictures ---------- */
 const svg = (b, s = 48) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true">${b}</svg>`;
-// One set of feathers for each colour a child can pick: body, wing, tummy.
-const FEATHERS = { teal: ['#22a99d', '#13867d', '#d6f7ef'], red: ['#e2574c', '#b8372f', '#ffe3dc'], blue: ['#4a90e2', '#2c68b4', '#dcebff'], purple: ['#8f6ad8', '#6a47b0', '#ece2ff'], yellow: ['#f7c33c', '#d18f12', '#fff4d2'], pink: ['#ef7fab', '#c9527f', '#ffe4ee'] };
-const BIRD = (up, c = 'teal') => { const [body, wing, tummy] = FEATHERS[c] || FEATHERS.teal; return `<path d="M8 30 1 25l2 9z" fill="${wing}"/><path d="M18 40v5m8-5v5" stroke="#d97a1c" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="22" cy="27" rx="16" ry="14.5" fill="${body}"/><ellipse cx="26" cy="32" rx="10" ry="8.5" fill="${tummy}"/><path d="M26 12q-2-8 4-9-1 4 2 9z" fill="${wing}"/><path d="M36 ${up ? '19l10-5-4 7 3 5' : '20l11 4'}-11 ${up ? 2 : 4}z" fill="#ffb52e"/><circle cx="29.5" cy="20" r="4.6" fill="#fff"/><circle cx="31" cy="20" r="2.6" fill="#2a0a14"/><circle cx="32" cy="19" r=".9" fill="#fff"/><path d="${up ? 'M8 25Q4 10 14 6q6 8 6 19z' : 'M7 25q4 15 17 7-1-9-9-11z'}" fill="${wing}"/>` };
+// The bird was drawn in Canva, in two poses and six colours: img/birds/teal-sit.webp, teal-up.webp and so on.
+const FEATHERS = ['teal', 'red', 'blue', 'purple', 'yellow', 'pink'], birdSrc = (up, c) => `img/birds/${FEATHERS.includes(c) ? c : 'teal'}-${up ? 'up' : 'sit'}.webp`;
+const BIRD = (up, c = 'teal') => `<image href="${birdSrc(up, c)}" width="48" height="48"/>`;
 const pic = b => { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(svg(b, 144)); return i };
-const birds = {}; function dressBird(c) { birds.sit = pic(BIRD(false, c)); birds.up = pic(BIRD(true, c)) }
+const birds = {}; function dressBird(c) { for (const k of ['sit', 'up']) (birds[k] = new Image()).src = birdSrc(k === 'up', c) }
 const bird = { x: null, y: 0, t: 0 };
 function drawBird(g, x, y, s, now, happy) { // eases towards its perch at (x, y = feet), with a little hop
   if (bird.x === null || calm) { bird.x = x; bird.y = y } const far = Math.hypot(x - bird.x, y - bird.y); bird.x += (x - bird.x) * .2; bird.y += (y - bird.y) * .2;
   const lift = calm ? 0 : Math.min(26, far * .3) + (happy ? Math.abs(Math.sin(now / 90)) * 10 : 0), im = happy || far > 14 ? birds.up : birds.sit;
-  if (im.complete && im.naturalWidth) g.drawImage(im, bird.x - s / 2, bird.y - s * .93 - lift, s, s);
+  if (im.complete && im.naturalWidth) g.drawImage(im, bird.x - s / 2, bird.y - s * .95 - lift, s, s);
 }
 const STAR = c => `<path d="M24 4l6 13 14 2-10 10 2.500 14L24 36 11.500 43 14 29 4 19l14-2z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`;
 const stars = (n, s) => [0, 1, 2].map(i => svg(STAR(i < n ? '#f2a81d' : '#e0ceb0'), s)).join('');

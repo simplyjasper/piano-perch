@@ -180,7 +180,7 @@ function draw(now) {
   G.sparks = G.sparks.filter(p => now - p.t < 450); g.strokeStyle = '#f2a81d'; g.lineWidth = 5; g.lineCap = 'round';
   for (const p of G.sparks) { const z = (now - p.t) / 450, r = s * 1.2 + p.v * z, x = p.n.cx, y = yOf(p.n); g.globalAlpha = 1 - z; g.beginPath(); g.moveTo(x + Math.cos(p.a) * r, y + Math.sin(p.a) * r); g.lineTo(x + Math.cos(p.a) * (r + 12 * (1 - z)), y + Math.sin(p.a) * (r + 12 * (1 - z))); g.stroke() } g.globalAlpha = 1;
   if (q && G.state !== 'idle' && q.cx) {
-    const st = q.d < 4 ? stem(q) : null, topY = Math.min(M.base[q.clef] - 4 * s, st?.up ? st.end : yOf(q) - .6 * s) - s * .3; drawBird(g, q.cx, topY, clamp(s * 3.2, 50, 80), now, now - G.happy < 500);
+    const st = q.d < 4 ? stem(q) : null, topY = Math.min(M.base[q.clef] - 4 * s, st?.up ? st.end : yOf(q) - .6 * s) - s * .3; drawBird(g, q.cx, topY, clamp(s * 3.7, 56, 92), now, now - G.happy < 500);
   }
   g.restore();
   const show = q && G.state === 'run' && (G.hint || me.hint === 'always'); drawKeys(g, X.K, W, H, now, G.flash, show ? q.m : null, me.names, me.fingers && fingersAt(X.notes, G.i));

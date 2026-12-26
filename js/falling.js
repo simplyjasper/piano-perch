@@ -180,7 +180,7 @@ function draw(now) {
   }
   G.sparks = G.sparks.filter(s => now - s.t < 420); g.strokeStyle = '#ffe9b0'; g.lineWidth = 5; g.lineCap = 'round';
   for (const s of G.sparks) { const q = (now - s.t) / 420, k = K.at[s.m]; if (!k) continue; const r = 34 + s.v * q, e = r + 22 * (1 - q); g.globalAlpha = 1 - q; g.beginPath(); g.moveTo(k.x + Math.cos(s.a) * r, hitY - 20 + Math.sin(s.a) * r); g.lineTo(k.x + Math.cos(s.a) * e, hitY - 20 + Math.sin(s.a) * e); g.stroke() } g.globalAlpha = 1;
-  if (!perch || perch[1] < 150) bird.x = null; else drawBird(g, perch[0], perch[1], clamp(H * .1, 54, 84), now, kid);
+  if (!perch || perch[1] < 150) bird.x = null; else drawBird(g, perch[0], perch[1], clamp(H * .12, 60, 98), now, kid);
   drawKeys(g, K, W, H, now, G.flash, next && next.t - T < 1.3 && G.state === 'run' ? next.m : null, me.names, me.fingers && fingersAt(S.notes, next ? S.notes.indexOf(next) : S.notes.length - 1));
   const w = G.word, big = (s, y, px, c) => { F(px, 1); g.lineWidth = 9; g.lineJoin = 'round'; g.strokeStyle = INK; g.fillStyle = c; g.strokeText(s, W / 2, y); g.fillText(s, W / 2, y) };
   if (w && w.w && now - w.t < (w.bad ? 1300 : 700) && G.state === 'run') { const q = (now - w.t) / (w.bad ? 1300 : 700); g.globalAlpha = q > .7 ? (1 - q) / .3 : 1; big(w.w, hitY * .32, clamp(W * .07, 34, 68), w.bad ? '#ffd9a8' : IVORY); g.globalAlpha = 1 }

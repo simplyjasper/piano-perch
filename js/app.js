@@ -42,11 +42,11 @@ function listPlayers() { $('plList').innerHTML = players.list.map(p => `<div cla
 $('whoBtn').onclick = $('setPlayers').onclick = () => { $('set').close(); APPS[tab]?.pause(); listPlayers(); $('pls').showModal() };
 $('plList').onclick = e => { const d = e.target.closest('button')?.dataset; if (d?.pick) { pick(d.pick); $('pls').close() } else if (d?.edit) { $('pls').close(); editPlayer(players.list.find(p => p.id === d.edit)) } };
 $('plAdd').onclick = () => { $('pls').close(); wanted = ''; editPlayer(null) };
-$('pfBirds').innerHTML = Object.keys(FEATHERS).map(c => `<label><input type="radio" name="bird" value="${c}" aria-label="${c} bird">${birdPic(c, 62)}</label>`).join('');
+$('pfBirds').innerHTML = FEATHERS.map(c => `<label><input type="radio" name="bird" value="${c}" aria-label="${c} bird">${birdPic(c, 62)}</label>`).join('');
 $('pfStart').innerHTML = Object.entries(STARTS).map(([k, s]) => `<label><input type="radio" name="start" value="${k}"><b>${s.say}</b><span>${s.more}</span></label>`).join('');
 function editPlayer(p, name = '') {
   editing = p; const taken = players.list.map(x => x.colour); $('pfH').textContent = p ? 'Change player' : 'New player'; $('pfName').value = p ? p.name : name; $('pfErr').textContent = '';
-  const c = p ? p.colour : Object.keys(FEATHERS).find(c => !taken.includes(c)) || 'teal'; $('pf').querySelector(`[value="${c}"]`).checked = true; $('pf').querySelector('[value=new]').checked = true;
+  const c = p ? p.colour : FEATHERS.find(c => !taken.includes(c)) || 'teal'; $('pf').querySelector(`[value="${c}"]`).checked = true; $('pf').querySelector('[value=new]').checked = true;
   show('pfStarts', !p); show('pfDel', !!p); $('pfDel').textContent = 'Remove player'; $('pf').showModal(); if (!$('pfName').value) $('pfName').focus();
 }
 $('pfForm').addEventListener('submit', e => {
