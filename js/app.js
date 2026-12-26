@@ -12,7 +12,7 @@ function open(t, id) {
   if (t !== tab) {
     liftAll(); Hands.close(false); APPS[tab]?.leave(); tab = t; show('home', t === 'home'); $('tab-home').setAttribute('aria-current', t === 'home' ? 'page' : 'false');
     for (const k in APPS) { $('tab-' + k).setAttribute('aria-current', k === t ? 'page' : 'false'); APPS[k].root.hidden = k !== t }
-    document.documentElement.style.setProperty('--main', t === 'reading' ? '#13756d' : '#a01735'); document.title = { home: 'Piano Perch', songs: 'Falling notes, Piano Perch', reading: 'Read music, Piano Perch' }[t];
+    document.documentElement.style.setProperty('--main', t === 'reading' ? '#0f857a' : '#d92d45'); document.title = { home: 'Piano Perch', songs: 'Falling notes, Piano Perch', reading: 'Read music, Piano Perch' }[t];
     if (t === 'home') { home(); $('home').scrollTop = 0 } else APPS[t].enter();
   }
   if (t !== 'home' && !(id && APPS[t].pick(id))) { Hands.close(false); APPS[t].shelf() }

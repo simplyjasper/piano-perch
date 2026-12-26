@@ -160,15 +160,15 @@ const col = b => { const f = ((b % 1) + 1) % 1; return f < .02 || f > .98 ? IVOR
 function tile(x, y, w, h, c) { const r = Math.min(9, w * .2), t = h * .36; g.beginPath(); g.moveTo(x - w / 2 + r, y - h); g.lineTo(x + w / 2 - r, y - h); g.quadraticCurveTo(x + w / 2, y - h, x + w / 2, y - h + r); g.lineTo(x + w / 2, y - t); g.lineTo(x, y); g.lineTo(x - w / 2, y - t); g.lineTo(x - w / 2, y - h + r); g.quadraticCurveTo(x - w / 2, y - h, x - w / 2 + r, y - h); g.closePath(); if (c) { g.fillStyle = c; g.fill() } }
 const F = (px, big) => g.font = (big ? '600 ' : '800 ') + px + 'px ' + (big ? 'Fredoka,Nunito,sans-serif' : 'Nunito,system-ui,sans-serif');
 function draw(now) {
-  const K = S.K, T = G.T, pps = hitY / Math.max(2.7, S.spb * 3.2), kid = now - G.happy < 500; g.fillStyle = '#a01735'; g.fillRect(0, 0, W, H); if (!K) return;
-  for (const k of K.keys) if (k.k) { g.fillStyle = '#8f1230'; g.fillRect(k.x - k.w / 2, 0, k.w, hitY) }
-  for (let b = Math.floor(T / S.spb), e = Math.ceil((T + 5) / S.spb); b <= e; b++) { const y = hitY - (b * S.spb - T) * pps, bar = (((b - S.pick) % S.bar) + S.bar) % S.bar === 0; g.fillStyle = bar ? '#fff5e04d' : '#fff5e01a'; g.fillRect(0, y - 1, W, bar ? 3 : 1) }
+  const K = S.K, T = G.T, pps = hitY / Math.max(2.7, S.spb * 3.2), kid = now - G.happy < 500; g.fillStyle = '#ff7d5c'; g.fillRect(0, 0, W, H); if (!K) return;
+  for (const k of K.keys) if (k.k) { g.fillStyle = '#f56c4b'; g.fillRect(k.x - k.w / 2, 0, k.w, hitY) }
+  for (let b = Math.floor(T / S.spb), e = Math.ceil((T + 5) / S.spb); b <= e; b++) { const y = hitY - (b * S.spb - T) * pps, bar = (((b - S.pick) % S.bar) + S.bar) % S.bar === 0; g.fillStyle = bar ? '#fff5e080' : '#fff5e030'; g.fillRect(0, y - 1, W, bar ? 3 : 1) }
   // strings: they shake when their note is hit
-  for (const k of K.keys) { const a = G.ring[k.m] ? Math.max(0, 1 - (now - G.ring[k.m]) / 900) : 0; g.strokeStyle = a ? '#ffe3a0' : '#e9b44c70'; g.lineWidth = a ? 3 : 1.5; g.beginPath(); g.moveTo(k.x, 0); if (a && !calm) for (let y = 0; y <= hitY; y += 12) g.lineTo(k.x + Math.sin(y / hitY * Math.PI) * Math.sin(now / 14) * a * a * 9, y); else g.lineTo(k.x, hitY); g.stroke() }
-  g.fillStyle = BRASS; g.fillRect(0, hitY + 6, W, 10); g.fillStyle = '#6d0b22'; g.fillRect(0, hitY + 16, W, S.K.h ? 18 : 80);
+  for (const k of K.keys) { const a = G.ring[k.m] ? Math.max(0, 1 - (now - G.ring[k.m]) / 900) : 0; g.strokeStyle = a ? '#fff' : '#fff0c890'; g.lineWidth = a ? 3 : 1.5; g.beginPath(); g.moveTo(k.x, 0); if (a && !calm) for (let y = 0; y <= hitY; y += 12) g.lineTo(k.x + Math.sin(y / hitY * Math.PI) * Math.sin(now / 14) * a * a * 9, y); else g.lineTo(k.x, hitY); g.stroke() }
+  g.fillStyle = '#ffd23f'; g.fillRect(0, hitY + 6, W, 10); g.fillStyle = '#c93a28'; g.fillRect(0, hitY + 16, W, S.K.h ? 18 : 80);
   if (!K.h && me.names) { g.fillStyle = IVORY; g.textAlign = 'center'; g.textBaseline = 'middle'; F(clamp(K.ww * .3, 14, 28)); for (const k of K.keys) if (S.used.has(k.m)) g.fillText(letter(k.m), k.x, hitY + 36) } // no keyboard on screen: name the lanes instead
   const next = S.notes.find(n => !n.r), th = Math.min(76, hitY * .17), tw = k => k.k ? Math.min(k.w * 1.1, 80) : Math.min(k.w * .8, 100);
-  for (const k of K.keys) if (S.used.has(k.m)) { tile(k.x, hitY + 4, tw(k), th); g.strokeStyle = '#fff5e0a6'; g.lineWidth = 2; g.stroke() }
+  for (const k of K.keys) if (S.used.has(k.m)) { tile(k.x, hitY + 4, tw(k), th); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke() }
   g.textAlign = 'center'; g.textBaseline = 'middle'; let perch = null;
   for (let i = S.notes.length - 1; i >= 0; i--) {
     const n = S.notes[i], y = hitY + 4 - (n.t - T) * pps, k = K.at[n.m]; if (!k || y < -120 || (n.r && n.r !== 'miss')) continue;

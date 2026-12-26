@@ -1,10 +1,10 @@
 /* Piano Perch. © 2027 Jasper Ang. All rights reserved.
    IDEA: birds perching on the lines of a music staff, above the keys of a real piano.
-   COLOUR: crimson piano felt for songs, teal for reading; brass, warm paper and dark lacquer ink run through both.
+   COLOUR: bright cherry and coral for songs, teal for reading; brass, warm paper and dark lacquer ink run through both.
    TYPE: Fredoka for titles, Nunito for everything else. One bright palette in light and dark mode. */
 @font-face{font-family:Fredoka;src:url(../fonts/fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 @font-face{font-family:Nunito;src:url(../fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
-:root{color-scheme:light;--main:#a01735;--paper:#fffaf0;--card:#fff;--soft:#f8ecd8;--ink:#2a0a14;--muted:#6d5058;--line:#eddfc8;--brass:#e9b44c;--red:#a01735;--teal:#13756d;
+:root{color-scheme:light;--main:#d92d45;--paper:#fffaf0;--card:#fff;--soft:#f8ecd8;--ink:#2a0a14;--muted:#6d5058;--line:#eddfc8;--brass:#e9b44c;--red:#d92d45;--teal:#0f857a;
 --shadow:0 1px 2px #2a0a1412,0 12px 30px -14px #2a0a1440}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -89,7 +89,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .seg{display:flex;gap:4px;background:var(--soft);border-radius:999px;padding:4px;margin:0 0 10px}
 .seg button{flex:1;background:none;padding:0 6px;border-radius:999px;line-height:1.1;min-height:46px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .play{width:100%;min-height:70px;font-size:28px;border-radius:999px;font-family:Fredoka,sans-serif;font-weight:600}
-.note{margin-top:12px;padding:12px 14px;border-radius:16px;background:#fbdcd5;color:#5c0a1d;font-size:15px;text-align:left}.note button{background:#5c0a1d;color:#fff;margin-top:8px}
+.note{margin-top:12px;padding:12px 14px;border-radius:16px;background:#fbdcd5;color:#a8301f;font-size:15px;text-align:left}.note button{background:#a8301f;color:#fff;margin-top:8px}
 .hud{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 14px;pointer-events:none;color:#fff}
 .seg small{display:block;font-size:12.5px;font-weight:700;opacity:.75;margin-top:2px;pointer-events:none}.piano button{min-height:54px}.tapPlay{margin:6px 4px 0}
 .ear.tap .lvl{display:none}

@@ -62,7 +62,7 @@ Hands.show = (name, notes, done) => {
   const places = []; for (const n of notes) if (n.f && !places.some(p => p.side === n.side)) places.push({ side: n.side, thumb: n.thumb, black: notes.black });
   if (!places.length || !me.hands) return done();
   Object.assign(Hands, { open: true, places, order: places.flatMap(p => reach(p.side, p.thumb, p.black)), i: 0, ok: {}, flash: {}, done, end: 0 }); since = performance.now();
-  $('hdName').textContent = name; $('hands').hidden = false; $('hands').style.setProperty('--main', tab === 'reading' ? '#13756d' : '#a01735'); if (mic.ear) { mic.ear.lo = 40; mic.ear.hi = 96 } size(); words(); awake(true); $('hdGo').focus({ preventScroll: true });
+  $('hdName').textContent = name; $('hands').hidden = false; $('hands').style.setProperty('--main', tab === 'reading' ? '#0f857a' : '#d92d45'); if (mic.ear) { mic.ear.lo = 40; mic.ear.hi = 96 } size(); words(); awake(true); $('hdGo').focus({ preventScroll: true });
 };
 Hands.close = go => { if (!Hands.open) return; Hands.open = false; liftAll(); $('hands').hidden = true; awake(false); if (go) Hands.done() };
 Hands.strike = (m, from, n) => {
@@ -106,13 +106,13 @@ function hand(p, now) {
   const [lx, ly] = made.tips[p.side]; g.fillStyle = '#5b2a12'; g.font = '600 ' + clamp(u * .32, 11, 34) + 'px Fredoka,Nunito,sans-serif'; g.fillText(p.side === 'R' ? 'Right hand' : 'Left hand', lx, ly);
   for (let f = 1; f <= 5; f++) {
     const [x, y] = made.tips[p.side + f], done = Hands.ok[p.side + f], cur = Hands.order[Hands.i], hot = cur && cur.side === p.side && cur.f === f, r = clamp(u * .2, 8, 25) * (hot && !calm ? 1.12 + .1 * Math.sin(now / 170) : 1);
-    g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = done ? '#13867d' : hot ? '#a01735' : '#fff'; g.fill(); g.strokeStyle = done || hot ? '#fff' : INK; g.lineWidth = 2.5; g.stroke(); g.fillStyle = done || hot ? '#fff' : INK; g.font = '800 ' + r * 1.35 + 'px Nunito,system-ui,sans-serif'; g.fillText(done ? '✓' : f, x, y + 1);
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = done ? '#13867d' : hot ? '#d92d45' : '#fff'; g.fill(); g.strokeStyle = done || hot ? '#fff' : INK; g.lineWidth = 2.5; g.stroke(); g.fillStyle = done || hot ? '#fff' : INK; g.font = '800 ' + r * 1.35 + 'px Nunito,system-ui,sans-serif'; g.fillText(done ? '✓' : f, x, y + 1);
   }
 }
 Hands.frame = now => {
   if (Hands.end && now > Hands.end) return Hands.close(true); if (!K) return size();
   if (mic.ear) { mic.ear.expected = me.anyOct ? null : Hands.order[Hands.i]?.m ?? null; $('hdLvl').style.transform = `scaleX(${clamp(Math.sqrt(mic.ear.level) * 2.2, 0, 1)})` } $('hdEar').hidden = !mic.on;
-  const c = Hands.places[0] && tab === 'reading' ? '#13756d' : '#a01735'; g.fillStyle = c; g.fillRect(0, 0, W, H);
+  const c = Hands.places[0] && tab === 'reading' ? '#0f857a' : '#d92d45'; g.fillStyle = c; g.fillRect(0, 0, W, H);
   g.save(); g.translate(0, top + K.h - H); drawKeys(g, K, W, H, now, Hands.flash, Hands.order[Hands.i]?.m ?? null, false); g.restore();
   g.fillStyle = c; g.fillRect(0, top + K.h, W, H); g.fillStyle = '#e9b44c'; g.fillRect(0, 0, W, 6);
   // letters go high on the keys, clear of the fingers

@@ -139,7 +139,7 @@ function stem(n) {
   return { up, end: n.second ? end + tilt : end };
 }
 function note(n, now, on) {
-  const s = M.s, x = xOf(n), y = yOf(n), c = n.r ? '#13867d' : on ? '#a01735' : INK, d = n.st - LOW[n.clef], w = n.d >= 4 ? 1.69 : 1.18, ink = c;
+  const s = M.s, x = xOf(n), y = yOf(n), c = n.r ? '#13867d' : on ? '#d92d45' : INK, d = n.st - LOW[n.clef], w = n.d >= 4 ? 1.69 : 1.18, ink = c;
   g.strokeStyle = '#6b4a45'; g.lineWidth = Math.max(1.5, s * .12); for (const [a, e] of [[-2, -1], [10, 1]]) for (let l = a; e < 0 ? l >= d : l <= d; l += 2 * e) { const ly = M.base[n.clef] - l * s / 2; g.beginPath(); g.moveTo(x - s * .45, ly); g.lineTo(x + (w + .45) * s, ly); g.stroke() }
   glyph(HEAD(n.d), x, y, c); if (n.sign) glyph(n.sign, x - (n.sign === 'natural' ? .95 : 1.2) * s, y, c);
   if (DOTTED(n.d)) { g.fillStyle = c; g.beginPath(); g.arc(x + (w + .4) * s, y - (d % 2 ? 0 : .5) * s, s * .21, 0, 7); g.fill() }
@@ -174,7 +174,7 @@ function sheet(now, q) {
 }
 const F = px => g.font = '600 ' + px + 'px Fredoka,Nunito,sans-serif';
 function draw(now) {
-  g.fillStyle = '#13756d'; g.fillRect(0, 0, W, H); if (!X.K) return; const q = X.notes[G.i], s = M.s;
+  g.fillStyle = '#0f857a'; g.fillRect(0, 0, W, H); if (!X.K) return; const q = X.notes[G.i], s = M.s;
   g.save(); g.beginPath(); if (g.roundRect) g.roundRect(12, M.top, W - 24, M.h, 18); else g.rect(12, M.top, W - 24, M.h); g.fillStyle = '#fffaf0'; g.fill(); g.clip();
   sheet(now, q);
   G.sparks = G.sparks.filter(p => now - p.t < 450); g.strokeStyle = '#f2a81d'; g.lineWidth = 5; g.lineCap = 'round';
@@ -184,7 +184,7 @@ function draw(now) {
   }
   g.restore();
   const show = q && G.state === 'run' && (G.hint || me.hint === 'always'); drawKeys(g, X.K, W, H, now, G.flash, show ? q.m : null, me.names, me.fingers && fingersAt(X.notes, G.i));
-  const w = G.word, dur = w?.bad ? 1400 : 700; if (w && now - w.t < dur && G.state === 'run') { const z = (now - w.t) / dur; g.globalAlpha = z > .7 ? (1 - z) / .3 : 1; F(clamp(W * .04, 28, 46)); g.textAlign = 'right'; g.textBaseline = 'top'; g.fillStyle = w.bad ? '#a01735' : '#13867d'; g.fillText(w.w, W - 32, M.top + 12); g.globalAlpha = 1 }
+  const w = G.word, dur = w?.bad ? 1400 : 700; if (w && now - w.t < dur && G.state === 'run') { const z = (now - w.t) / dur; g.globalAlpha = z > .7 ? (1 - z) / .3 : 1; F(clamp(W * .04, 28, 46)); g.textAlign = 'right'; g.textBaseline = 'top'; g.fillStyle = w.bad ? '#d92d45' : '#13867d'; g.fillText(w.w, W - 32, M.top + 12); g.globalAlpha = 1 }
 }
 let lastT = 0;
 function frame(now) { // called by the page while this half is open
@@ -204,7 +204,7 @@ function frame(now) { // called by the page while this half is open
 }
 
 /* ---------- controls ---------- */
-const icon = l => l.pic ? svg(PIC[l.pic]) : `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fff"/><g transform="translate(${l.t && l.b ? 3 : l.t ? 14 : 10},${l.t ? 30 : 17}) scale(${l.t && l.b ? .018 : l.t ? .024 : .036},${l.t && l.b ? -.018 : l.t ? -.024 : -.036})"><path d="${GL[l.t ? 'treble' : 'bass']}" fill="${l.t ? '#a01735' : '#13756d'}"/></g>${l.t && l.b ? `<g transform="translate(23,17) scale(.029,-.029)"><path d="${GL.bass}" fill="#13756d"/></g>` : ''}</svg>`;
+const icon = l => l.pic ? svg(PIC[l.pic]) : `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fff"/><g transform="translate(${l.t && l.b ? 3 : l.t ? 14 : 10},${l.t ? 30 : 17}) scale(${l.t && l.b ? .018 : l.t ? .024 : .036},${l.t && l.b ? -.018 : l.t ? -.024 : -.036})"><path d="${GL[l.t ? 'treble' : 'bass']}" fill="${l.t ? '#d92d45' : '#0f857a'}"/></g>${l.t && l.b ? `<g transform="translate(23,17) scale(.029,-.029)"><path d="${GL.bass}" fill="#0f857a"/></g>` : ''}</svg>`;
 const card = d => `<div><svg viewBox="-250 -1000 ${d >= 4 ? 922 : 1000} 1200"><path transform="scale(1,-1)" d="${GL[HEAD(d)]}"/>${d < 4 ? '<path d="M280-40V-875" stroke="#2a0a14" stroke-width="32"/>' : ''}${d === .5 ? `<path transform="translate(264,-875) scale(1,-1)" d="${GL.flagUp}"/>` : ''}${DOTTED(d) ? '<circle cx="430" cy="-60" r="58"/>' : ''}</svg>${LEN[d][0]}<small>${LEN[d][1]}</small></div>`;
 const SETS = { 'Right hand': 'first', 'Left hand': 'first', 'Both hands': 'first', Tunes: 'tunes', 'More songs': 'more', Christmas: 'xmas', 'Chinese New Year': 'cny', 'For when you’re bigger': 'big', 'Make your own': 'mix' };
 { let g = ''; for (const l of A) l.set = g = SETS[l.g] || g }
